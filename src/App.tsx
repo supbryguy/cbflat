@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { 
   Info, 
   X, 
@@ -53,11 +53,11 @@ const ROOMS: Room[] = [
   {
     id: 'master-bedroom',
     name: 'Master Bedroom',
-    path: 'M 180 0 H 0 V 250 H 278 V 188 H 180 Z',
+    path: 'M 0 0 H 183 V 194 H 287 V 258 H 0 Z',
     description: 'the cool bay window was a huge reason why we picked this flat, but we haven\'t really found a use for that spot',
-    labelX: 90,
-    labelY: 125,
-    bounds: { x: 0, y: 0, width: 278, height: 250 },
+    labelX: 92,
+    labelY: 120,
+    bounds: { x: 0, y: 0, width: 287, height: 258 },
     hotspots: [
       {
         id: 'bunny',
@@ -78,11 +78,11 @@ const ROOMS: Room[] = [
   {
     id: 'study',
     name: 'Study',
-    path: 'M 180 0 H 348 V 189 H 180 Z',
+    path: 'M 183 0 H 354 V 194 H 183 Z',
     description: 'most of bry\'s nerdy shit lives here',
-    labelX: 264,
-    labelY: 95,
-    bounds: { x: 180, y: 0, width: 168, height: 189 },
+    labelX: 268,
+    labelY: 97,
+    bounds: { x: 183, y: 0, width: 171, height: 194 },
     hotspots: [
       {
         id: 'keyboard',
@@ -115,11 +115,11 @@ const ROOMS: Room[] = [
   {
     id: 'craft-room',
     name: 'Craft Room',
-    path: 'M 348 0 H 525 V 189 H 348 Z',
+    path: 'M 354 0 H 529 V 194 H 354 Z',
     description: 'we like making things, and we plan to make this room to make things',
-    labelX: 435,
-    labelY: 95,
-    bounds: { x: 348, y: 0, width: 177, height: 189 },
+    labelX: 441,
+    labelY: 97,
+    bounds: { x: 354, y: 0, width: 175, height: 194 },
     hotspots: [
       {
         id: 'sexin-mice',
@@ -139,11 +139,11 @@ const ROOMS: Room[] = [
   {
     id: 'living-room',
     name: 'Living Room',
-    path: 'M 525 59 H 730 V 536 H 576 V 379 H 524 V 250 H 278 V 188 H 525 Z',
+    path: 'M 529 57 H 728 V 542 H 581 V 383 H 529 V 258 H 287 V 194 H 529 Z',
     description: 'we ended up spending the most of our free time watching tv here. who would\'ve thought',
     labelX: 650,
-    labelY: 297,
-    bounds: { x: 278, y: 59, width: 452, height: 477 },
+    labelY: 300,
+    bounds: { x: 287, y: 57, width: 441, height: 485 },
     hotspots: [
       {
         id: 'sus',
@@ -202,11 +202,11 @@ const ROOMS: Room[] = [
   {
     id: 'master-toilet',
     name: 'Master Toilet',
-    path: 'M 157 250 H 286 V 365 H 157 Z',
+    path: 'M 149 258 H 291 V 374 H 149 Z',
     description: 'its green and its clean ',
-    labelX: 221,
-    labelY: 307,
-    bounds: { x: 157, y: 250, width: 129, height: 115 },
+    labelX: 220,
+    labelY: 316,
+    bounds: { x: 149, y: 258, width: 142, height: 116 },
     hotspots: [
       {
         id: 'toothbrush',
@@ -226,11 +226,11 @@ const ROOMS: Room[] = [
   {
     id: 'common-toilet',
     name: 'Common Toilet',
-    path: 'M 286 250 H 392 V 365 H 286 Z',
+    path: 'M 291 258 H 402 V 374 H 291 Z',
     description: 'its red, you can hear people pee from the service yard sometimes',
-    labelX: 339,
-    labelY: 307,
-    bounds: { x: 286, y: 250, width: 106, height: 115 },
+    labelX: 346,
+    labelY: 316,
+    bounds: { x: 291, y: 258, width: 111, height: 116 },
     hotspots: [
       {
         id: 'toilet-pp',
@@ -250,11 +250,11 @@ const ROOMS: Room[] = [
   {
     id: 'store',
     name: 'Store',
-    path: 'M 393 250 H 524 V 379 H 393 Z',
+    path: 'M 402 258 H 529 V 383 H 402 Z',
     description: 'look in here last',
-    labelX: 458,
-    labelY: 314,
-    bounds: { x: 393, y: 250, width: 131, height: 129 },
+    labelX: 465,
+    labelY: 320,
+    bounds: { x: 402, y: 258, width: 127, height: 125 },
     hotspots: [
       {
         id: 'standees',
@@ -274,11 +274,11 @@ const ROOMS: Room[] = [
   {
     id: 'service-yard',
     name: 'Service Yard',
-    path: 'M 311 365 H 393 V 536 H 311 Z',
+    path: 'M 313 374 H 392 V 542 H 313 Z',
     description: 'charity\'s plant home. and also where we do our laundry',
     labelX: 352,
-    labelY: 450,
-    bounds: { x: 311, y: 365, width: 82, height: 171 },
+    labelY: 458,
+    bounds: { x: 313, y: 374, width: 79, height: 168 },
     hotspots: [
       {
         id: 'pink-dino',
@@ -298,11 +298,11 @@ const ROOMS: Room[] = [
   {
     id: 'kitchen',
     name: 'Kitchen',
-    path: 'M 393 379 H 576 V 536 H 393 Z',
+    path: 'M 392 374 H 402 V 383 H 581 V 542 H 392 Z',
     description: 'spot the misaligned backsplash. lowkey bothered but we don\'t stare at it all the time',
-    labelX: 484,
-    labelY: 457,
-    bounds: { x: 393, y: 379, width: 183, height: 157 },
+    labelX: 486,
+    labelY: 462,
+    bounds: { x: 392, y: 374, width: 189, height: 168 },
     hotspots: [
       {
         id: 'sushi',
@@ -334,6 +334,214 @@ const ROOMS: Room[] = [
   }
 ];
 
+// Doors traced from the architect's floor plan (1 unit ≈ 17mm).
+// rooms[0] is the room the door swings into.
+// hinge = pivot point, closed = tip of the leaf when shut (along the wall),
+// open = tip of the leaf when swung open.
+interface Door {
+  id: string;
+  rooms: string[];
+  hinge: [number, number];
+  closed: [number, number];
+  open: [number, number];
+}
+
+const DOORS: Door[] = [
+  { id: 'main-bedroom', rooms: ['master-bedroom', 'living-room'], hinge: [287, 196], closed: [287, 256], open: [227, 196] },
+  { id: 'bedroom-2', rooms: ['study', 'living-room'], hinge: [350, 194], closed: [298, 194], open: [350, 142] },
+  { id: 'bedroom-3', rooms: ['craft-room', 'living-room'], hinge: [358, 194], closed: [412, 194], open: [358, 140] },
+  { id: 'bath-1', rooms: ['master-toilet', 'master-bedroom'], hinge: [215, 258], closed: [267, 258], open: [215, 310] },
+  { id: 'bath-2', rooms: ['common-toilet', 'living-room'], hinge: [396, 258], closed: [342, 258], open: [396, 312] },
+  { id: 'shelter', rooms: ['living-room', 'store'], hinge: [431, 258], closed: [475, 258], open: [431, 211] },
+  { id: 'main-entrance', rooms: ['living-room'], hinge: [708, 542], closed: [641, 542], open: [708, 475] },
+];
+
+// Wall segments that are open-plan in the real flat (no wall drawn).
+const OPENINGS: { rooms: string[]; d: string }[] = [
+  { rooms: ['kitchen', 'service-yard'], d: 'M 392 377 V 539' },
+  { rooms: ['kitchen', 'living-room'], d: 'M 581 380 V 539' },
+  { rooms: ['kitchen', 'living-room'], d: 'M 532 383 H 584' },
+];
+
+const doorSwingPath = ({ hinge: [hx, hy], closed: [cx, cy], open: [ox, oy] }: Door) => {
+  const r = Math.hypot(cx - hx, cy - hy);
+  const cross = (ox - hx) * (cy - hy) - (oy - hy) * (cx - hx);
+  return `M ${ox} ${oy} A ${r} ${r} 0 0 ${cross > 0 ? 1 : 0} ${cx} ${cy}`;
+};
+
+const MASK_AREA = { x: -2000, y: -2000, width: 5000, height: 5000 };
+
+// Cuts door openings and open-plan gaps out of the wall strokes.
+const WallMask = ({ id, roomId, width }: { id: string; roomId?: string; width: number }) => (
+  <mask id={id} maskUnits="userSpaceOnUse" {...MASK_AREA}>
+    <rect {...MASK_AREA} fill="#FFFFFF" />
+    {OPENINGS.filter(o => !roomId || o.rooms.includes(roomId)).map((o, i) => (
+      <path key={`opening-${i}`} d={o.d} stroke="#000000" strokeWidth={width} fill="none" />
+    ))}
+    {DOORS.filter(d => !roomId || d.rooms.includes(roomId)).map(door => (
+      <line key={door.id} x1={door.hinge[0]} y1={door.hinge[1]} x2={door.closed[0]} y2={door.closed[1]} stroke="#000000" strokeWidth={width} />
+    ))}
+  </mask>
+);
+
+// Door leaves and swing arcs. In a single-room view only the doors that swing into that room are drawn.
+const DoorSwings = ({ roomId }: { roomId?: string }) => (
+  <g className="pointer-events-none">
+    {DOORS.filter(d => !roomId || d.rooms[0] === roomId).map(door => (
+      <g key={door.id}>
+        <path d={doorSwingPath(door)} stroke="#000000" strokeWidth={1.5} fill="none" strokeDasharray="4 3" />
+        <line x1={door.hinge[0]} y1={door.hinge[1]} x2={door.open[0]} y2={door.open[1]} stroke="#000000" strokeWidth={3} strokeLinecap="round" />
+      </g>
+    ))}
+  </g>
+);
+
+const ProgressPill = ({ found, total }: { found: number; total: number }) => (
+  <div
+    className="inline-flex items-center gap-3 rounded-full border-2 border-black bg-white/70 px-4 py-1.5"
+    role="status"
+    aria-label={`${found} of ${total} items found`}
+  >
+    <span className="font-bold text-base md:text-lg whitespace-nowrap">{found} / {total} found</span>
+    <span className="w-16 md:w-24 h-2.5 rounded-full bg-black/10 overflow-hidden">
+      <motion.span
+        className="block h-full bg-black rounded-full"
+        initial={false}
+        animate={{ width: `${total ? (found / total) * 100 : 0}%` }}
+        transition={{ duration: 0.6, ease: 'easeOut' }}
+      />
+    </span>
+  </div>
+);
+
+// Hand-drawn wobble for one-off sketches outside the floor plan
+const RoughFilter = ({ id, scale = 3 }: { id: string; scale?: number }) => (
+  <filter id={id}>
+    <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" result="noise" />
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale={scale} />
+  </filter>
+);
+
+const SCRIBBLE_PATH = 'M 6 18 C 50 8, 95 24, 140 15 S 230 6, 280 16 S 330 22, 344 12';
+
+const ScribbleUnderline = ({ id, draw = false, delay = 0, className = '' }: { id: string; draw?: boolean; delay?: number; className?: string }) => (
+  <svg viewBox="0 0 350 30" preserveAspectRatio="none" className={className} aria-hidden="true">
+    <defs><RoughFilter id={id} scale={4} /></defs>
+    <motion.path
+      d={SCRIBBLE_PATH}
+      fill="none"
+      stroke="#000000"
+      strokeWidth={7}
+      strokeLinecap="round"
+      filter={`url(#${id})`}
+      initial={draw ? { pathLength: 0 } : false}
+      animate={{ pathLength: 1 }}
+      transition={{ delay, duration: 0.7, ease: 'easeInOut' }}
+    />
+  </svg>
+);
+
+const TitleLockup = ({ underlineId }: { underlineId: string }) => (
+  <span className="inline-flex flex-col items-start leading-[0.82]">
+    <span className="text-[0.4em] ml-[0.06em] mb-[0.08em]">the</span>
+    <span className="relative whitespace-nowrap pb-[0.12em]">
+      cb flat
+      <ScribbleUnderline id={underlineId} className="absolute left-[-0.02em] right-[-0.04em] bottom-[-0.06em] h-[0.2em] w-[104%]" />
+    </span>
+  </span>
+);
+
+// Front door doodle for the lock screen; swings open on the right passcode
+const FrontDoor = ({ open }: { open: boolean }) => (
+  <svg viewBox="0 0 160 200" className="w-32 md:w-40 h-auto mx-auto overflow-visible" aria-hidden="true">
+    <defs><RoughFilter id="door-rough" scale={3} /></defs>
+    <g filter="url(#door-rough)">
+      {/* warm light behind the door */}
+      <rect x="40" y="25" width="80" height="165" fill="#FFD98A" />
+      <motion.g
+        style={{ originX: 0, originY: 0.5 }}
+        initial={false}
+        animate={{ scaleX: open ? 0.14 : 1 }}
+        transition={{ duration: 0.6, ease: [0.65, 0, 0.35, 1] }}
+      >
+        <rect x="40" y="25" width="80" height="165" fill="#FFFFFF" stroke="#000000" strokeWidth="4" />
+        <rect x="54" y="42" width="52" height="44" rx="5" fill="none" stroke="#000000" strokeWidth="2.5" />
+        <rect x="54" y="102" width="52" height="70" rx="5" fill="none" stroke="#000000" strokeWidth="2.5" />
+        <circle cx="109" cy="112" r="5" fill="#000000" />
+      </motion.g>
+      <path d="M 35 191 V 20 H 125 V 191" fill="none" stroke="#000000" strokeWidth="5" strokeLinejoin="round" />
+      <path d="M 8 192 H 152" stroke="#000000" strokeWidth="4" strokeLinecap="round" />
+      <rect x="48" y="194" width="64" height="7" rx="3.5" fill="#000000" />
+    </g>
+  </svg>
+);
+
+const IntroOverlay = ({ onDone }: { onDone: () => void; key?: React.Key }) => {
+  const reduce = useReducedMotion();
+  const letters = 'the cb flat'.split('');
+
+  useEffect(() => {
+    const t = setTimeout(onDone, reduce ? 1400 : 3200);
+    const skip = () => onDone();
+    window.addEventListener('keydown', skip);
+    return () => { clearTimeout(t); window.removeEventListener('keydown', skip); };
+  }, [onDone, reduce]);
+
+  return (
+    <motion.div
+      className="fixed inset-0 z-[400] flex items-center justify-center cursor-pointer overflow-hidden"
+      style={{ background: '#fff6e6', backgroundImage: 'linear-gradient(180deg, #fff6e6 0%, #ffe7ba 100%)' }}
+      initial={{ opacity: 1 }}
+      exit={reduce ? { opacity: 0 } : { y: '-100%' }}
+      transition={{ duration: reduce ? 0.3 : 0.8, ease: [0.76, 0, 0.24, 1] }}
+      onClick={onDone}
+      role="dialog"
+      aria-label="Welcome to the cb flat"
+    >
+      <div className="text-center px-6">
+        <motion.p
+          className="text-xl md:text-3xl text-stone-600 mb-3 md:mb-5"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15, duration: 0.5 }}
+        >
+          welcome to
+        </motion.p>
+        <h2 className="font-display font-bold leading-none text-[clamp(3.75rem,19vw,11rem)] whitespace-nowrap" aria-hidden="true">
+          {letters.map((ch, i) => (
+            <motion.span
+              key={i}
+              className="inline-block"
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 50, rotate: i % 2 ? 8 : -8 }}
+              animate={{ opacity: 1, y: 0, rotate: 0 }}
+              transition={reduce ? { duration: 0.3 } : { delay: 0.45 + i * 0.06, type: 'spring', stiffness: 420, damping: 16 }}
+            >
+              {ch === ' ' ? ' ' : ch}
+            </motion.span>
+          ))}
+        </h2>
+        <ScribbleUnderline id="intro-scribble" draw={!reduce} delay={1.2} className="mx-auto mt-1 md:mt-2 h-5 md:h-8 w-[min(80vw,40rem)]" />
+        <motion.p
+          className="mt-6 md:mt-8 text-lg md:text-2xl text-stone-700"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: reduce ? 0.2 : 1.7, duration: 0.5 }}
+        >
+          charity &amp; bryan&apos;s house
+        </motion.p>
+      </div>
+      <motion.p
+        className="absolute bottom-8 inset-x-0 text-center text-sm text-stone-400"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1 }}
+      >
+        tap to skip
+      </motion.p>
+    </motion.div>
+  );
+};
+
 export default function App() {
   const [isUnlocked, setIsUnlocked] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -343,6 +551,11 @@ export default function App() {
   });
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState(false);
+  const [showError, setShowError] = useState(false);
+  const [doorOpening, setDoorOpening] = useState(false);
+  const [showIntro, setShowIntro] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+  const endIntro = React.useCallback(() => setShowIntro(false), []);
 
   // Pre-load all hotspot images and icons for instant appearance
   useEffect(() => {
@@ -385,12 +598,20 @@ export default function App() {
 
   const handleUnlock = (e?: React.FormEvent) => {
     e?.preventDefault();
+    if (doorOpening) return;
     if (passcode.toLowerCase() === 'thecbflat') {
-      setIsUnlocked(true);
-      localStorage.setItem('cbflat_unlocked', 'true');
       setError(false);
+      setShowError(false);
+      setDoorOpening(true);
+      setTimeout(() => {
+        setIsUnlocked(true);
+        localStorage.setItem('cbflat_unlocked', 'true');
+        setShowIntro(true);
+        setDoorOpening(false);
+      }, prefersReducedMotion ? 100 : 750);
     } else {
       setError(true);
+      setShowError(true);
       setPasscode('');
       // Shake animation trigger or just visual feedback
       setTimeout(() => setError(false), 500);
@@ -482,6 +703,7 @@ export default function App() {
   }, []);
 
   const handleRoomClick = (room: Room) => {
+    setHoveredRoom(null);
     setSelectedRoom(room);
     setActiveHotspot(null);
   };
@@ -546,79 +768,7 @@ export default function App() {
         backgroundImage: 'linear-gradient(180deg, #fff6e6 0%, #ffe7ba 100%)'
       }}
     >
-      <AnimatePresence mode="wait">
-        {!isUnlocked ? (
-          <motion.div
-            key="lock-screen"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed inset-0 z-[300] flex items-center justify-center bg-[#fff6e6] p-6"
-            style={{ 
-              backgroundImage: 'linear-gradient(180deg, #fff6e6 0%, #ffe7ba 100%)'
-            }}
-          >
-            <div className="max-w-md w-full space-y-12 text-center">
-              <motion.div
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: 0.2 }}
-                className="flex justify-center"
-              >
-                <div className="w-24 h-24 bg-black rounded-[2.5rem] flex items-center justify-center">
-                  <Lock size={40} className="text-white" />
-                </div>
-              </motion.div>
-
-              <div className="space-y-4">
-                <h1 className="text-7xl font-display font-black leading-none">
-                  THIS PAGE IS LOCKED
-                </h1>
-                <p className="text-stone-600 font-medium leading-tight">
-                  Please ask for the passcode upon entering the CB flat.
-                </p>
-              </div>
-
-              <form onSubmit={handleUnlock} className="space-y-6">
-                <motion.div
-                  animate={error ? { x: [-10, 10, -10, 10, 0] } : {}}
-                  transition={{ duration: 0.4 }}
-                >
-                  <input
-                    type="password"
-                    value={passcode}
-                    onChange={(e) => setPasscode(e.target.value)}
-                    placeholder="Enter passcode..."
-                    autoFocus
-                    className={`w-full bg-white border-4 border-black rounded-2xl px-6 py-5 text-2xl font-bold text-center placeholder:text-stone-300 focus:outline-none focus:ring-4 focus:ring-black/5 transition-all ${
-                      error ? 'border-red-500 text-red-500' : 'border-black'
-                    }`}
-                  />
-                </motion.div>
-
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  type="submit"
-                  className="w-full bg-black text-white py-5 rounded-2xl text-xl font-black uppercase tracking-wider flex items-center justify-center gap-3 transition-all"
-                >
-                  Unlock <ChevronRight size={24} />
-                </motion.button>
-              </form>
-
-              <p className="text-xs font-display uppercase tracking-widest text-stone-400 pt-8 leading-none">
-                DO NOT SHARE THE PASSCODE
-              </p>
-            </div>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="main-content"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="relative flex flex-col flex-1"
-          >
-            {/* Film Grain Filter Definition */}
+      {/* Film Grain Filter Definition */}
       <svg style={{ display: 'none' }}>
         <filter id="film-grain">
           <feTurbulence 
@@ -642,21 +792,115 @@ export default function App() {
         style={{ filter: 'url(#film-grain)' }}
       />
 
-      <main className="flex-1 flex flex-col lg:grid lg:grid-cols-3 gap-4 md:gap-8 lg:gap-12 w-full px-4 md:px-12 lg:px-24 relative z-10 py-6 md:py-12 lg:py-24 overflow-hidden lg:overflow-visible">
+      <AnimatePresence>
+        {showIntro && <IntroOverlay key="intro" onDone={endIntro} />}
+      </AnimatePresence>
+
+      <AnimatePresence mode="wait">
+        {!isUnlocked ? (
+          <motion.div
+            key="lock-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="fixed inset-0 z-[300] flex items-center justify-center bg-[#fff6e6] p-6 overflow-hidden"
+            style={{ 
+              backgroundImage: 'linear-gradient(180deg, #fff6e6 0%, #ffe7ba 100%)'
+            }}
+          >
+            {/* faint floor plan sketch in the background */}
+            <svg
+              viewBox="-40 -40 810 620"
+              className="absolute pointer-events-none opacity-[0.07] w-[170%] md:w-[85%] -right-[45%] md:-right-[12%] -bottom-[8%] md:-bottom-[18%] rotate-[-8deg]"
+              aria-hidden="true"
+            >
+              <g fill="none" stroke="#000000" strokeWidth={6} strokeLinejoin="round">
+                {ROOMS.map(r => <path key={r.id} d={r.path} />)}
+              </g>
+            </svg>
+
+            <div className="relative max-w-sm w-full text-center">
+              <motion.div
+                initial={{ y: 12, opacity: 0 }}
+                animate={error ? { x: [-8, 8, -6, 6, 0], opacity: 1, y: 0 } : { y: 0, opacity: 1 }}
+                transition={{ duration: 0.4 }}
+              >
+                <FrontDoor open={doorOpening} />
+              </motion.div>
+
+              <h1 className="mt-8 text-4xl md:text-5xl font-display font-bold leading-[1.05]">
+                this page is locked
+              </h1>
+              <p className="mt-3 text-base md:text-lg text-stone-600 leading-snug">
+                Ask for the passcode when you visit the cb flat.
+              </p>
+
+              <form onSubmit={handleUnlock} className="mt-8 space-y-3">
+                <motion.div
+                  animate={error ? { x: [-10, 10, -10, 10, 0] } : {}}
+                  transition={{ duration: 0.4 }}
+                >
+                  <label htmlFor="passcode" className="sr-only">Passcode</label>
+                  <input
+                    id="passcode"
+                    type="password"
+                    value={passcode}
+                    onChange={(e) => { setPasscode(e.target.value); setShowError(false); }}
+                    placeholder="passcode"
+                    autoFocus
+                    autoComplete="off"
+                    aria-invalid={showError}
+                    aria-describedby="passcode-error"
+                    className={`w-full bg-white border-[3px] rounded-2xl px-5 py-4 text-xl text-center placeholder:text-stone-300 focus:outline-none focus:ring-4 focus:ring-black/10 transition-colors ${
+                      showError ? 'border-red-500' : 'border-black'
+                    }`}
+                  />
+                </motion.div>
+
+                <p id="passcode-error" aria-live="polite" className="min-h-[1.5rem] text-sm text-red-600">
+                  {showError ? "hmm, that's not it. try again?" : ''}
+                </p>
+
+                <motion.button
+                  whileTap={{ scale: 0.98 }}
+                  type="submit"
+                  disabled={doorOpening}
+                  className="w-full bg-black text-white py-4 rounded-2xl text-xl font-bold flex items-center justify-center gap-2 hover:bg-stone-800 transition-colors disabled:opacity-90"
+                >
+                  {doorOpening ? 'come on in' : 'Unlock'}
+                  <ChevronRight size={22} />
+                </motion.button>
+              </form>
+
+              <p className="mt-10 text-sm text-stone-400">
+                Please don&apos;t share the passcode.
+              </p>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="main-content"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="relative flex flex-col flex-1"
+          >
+
+      <main className="flex-1 flex flex-col lg:grid lg:grid-cols-12 gap-4 md:gap-8 lg:gap-12 w-full px-4 md:px-12 lg:px-16 xl:px-24 relative z-10 py-6 md:py-12 lg:py-16 overflow-hidden lg:overflow-visible">
         {/* Title Section */}
-        <div className="lg:col-span-1 flex flex-col justify-between lg:h-full order-1 flex-shrink-0">
+        <div className="lg:col-span-5 flex flex-col justify-between lg:h-full order-1 flex-shrink-0">
           <div className="relative group">
             <motion.h1 
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="text-6xl md:text-8xl lg:text-[12rem] font-display font-bold leading-none text-center lg:text-left mb-4 lg:mb-0 cursor-help select-none"
+              className="text-[clamp(3.5rem,20vw,7rem)] md:text-[7.5rem] lg:text-[min(12vw,20vh,13rem)] font-display font-bold text-center lg:text-left mb-2 lg:mb-0 cursor-help select-none"
+              aria-label="the cb flat"
               onMouseDown={startLongPress}
               onMouseUp={cancelLongPress}
               onMouseLeave={cancelLongPress}
               onTouchStart={startLongPress}
               onTouchEnd={cancelLongPress}
             >
-              the cb flat
+              <TitleLockup underlineId="title-scribble" />
             </motion.h1>
             
             {/* Progress Bar for Long Press */}
@@ -681,14 +925,15 @@ export default function App() {
           </div>
           
           {/* Desktop Description & Socials (Bottom Left) */}
-          <div className="hidden lg:flex flex-col space-y-8 mt-auto">
+          <div className="hidden lg:flex flex-col space-y-6 mt-auto pt-6">
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="max-w-md"
+              className="max-w-md space-y-5"
             >
-              <p className="text-xl lg:text-2xl font-medium leading-snug text-stone-800">
+              <ProgressPill found={discoveredHotspots.size} total={totalHotspots} />
+              <p className="text-lg xl:text-xl 2xl:text-2xl font-medium leading-snug text-stone-800">
                 WELCOME TO <span className="font-bold text-black uppercase">CHARITY and BRYAN'S</span> HOUSE.<br/>Tap into the floorplan to begin your expedition. Study and find all the hidden artifacts, and see if you can log all our favorite things
               </p>
             </motion.div>
@@ -696,7 +941,7 @@ export default function App() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.4 }}
-              className="text-2xl font-bold flex gap-4"
+              className="text-xl 2xl:text-2xl font-bold flex gap-4"
             >
               <a href="https://www.instagram.com/sourpoo" target="_blank" rel="noopener noreferrer" className="hover:underline">@sourpoo</a>
               <a href="https://www.instagram.com/bryanyuth" target="_blank" rel="noopener noreferrer" className="hover:underline">@bryanyuth</a>
@@ -705,7 +950,7 @@ export default function App() {
         </div>
 
         {/* Floorplan Section */}
-        <div className="lg:col-span-2 order-2 flex items-center justify-center flex-1 min-h-0 lg:h-full">
+        <div className="lg:col-span-7 order-2 flex items-center justify-center flex-1 min-h-0 lg:h-full">
           <div 
             className="relative w-full h-full flex items-center justify-center overflow-visible"
             style={{ 
@@ -730,41 +975,49 @@ export default function App() {
                   <feColorMatrix type="matrix" values="0 0 0 0 0.376 0 0 0 0 0.376 0 0 0 0 0.376 0 0 0 1 0" />
                 </filter>
               </defs>
+              <WallMask id="plan-walls" width={10} />
               <g filter="url(#hand-drawn)">
                 {ROOMS.map((room) => (
-                  <motion.path
+                  <path
                     key={room.id}
-                    layoutId={`room-${room.id}`}
                     d={room.path}
-                    className={`cursor-pointer transition-all duration-300 stroke-black stroke-[4px] ${
-                      selectedRoom?.id === room.id 
-                        ? 'fill-[#E5E5E5] stroke-[8px]' 
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Open ${room.name}`}
+                    className={`cursor-pointer outline-none transition-colors duration-300 ${
+                      selectedRoom?.id === room.id
+                        ? 'fill-[#E5E5E5]'
                         : hoveredRoom?.id === room.id
-                        ? 'fill-[#F5F5F5] stroke-[6px]'
+                        ? 'fill-[#F2F2F2]'
                         : 'fill-[#FFFFFF]'
                     }`}
-                    style={{
-                      filter: hoveredRoom?.id === room.id ? 'url(#glow)' : 'none'
-                    }}
-                    whileHover={{ 
-                      scale: 1.01,
-                      transition: { duration: 0.2 }
-                    }}
-                    whileTap={{ 
-                      scale: 0.98,
-                      transition: { duration: 0.1 }
-                    }}
-                    animate={hoveredRoom?.id === room.id ? {
-                      opacity: [0.9, 1, 0.9],
-                    } : {}}
-                    transition={hoveredRoom?.id === room.id ? {
-                      opacity: { repeat: Infinity, duration: 1.5, ease: "easeInOut" }
-                    } : {}}
-                    onHoverStart={() => setHoveredRoom(room)}
-                    onHoverEnd={() => setHoveredRoom(null)}
+                    onMouseEnter={() => setHoveredRoom(room)}
+                    onMouseLeave={() => setHoveredRoom(null)}
+                    onFocus={() => setHoveredRoom(room)}
+                    onBlur={() => setHoveredRoom(null)}
                     onClick={() => handleRoomClick(room)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleRoomClick(room);
+                      }
+                    }}
                   />
                 ))}
+                <g mask="url(#plan-walls)" className="pointer-events-none">
+                  {ROOMS.map((room) => (
+                    <path
+                      key={`wall-${room.id}`}
+                      d={room.path}
+                      fill="none"
+                      stroke="#000000"
+                      strokeWidth={hoveredRoom?.id === room.id ? 6 : 4}
+                      strokeLinejoin="round"
+                      style={{ transition: 'stroke-width 0.2s ease' }}
+                    />
+                  ))}
+                </g>
+                <DoorSwings />
               </g>
 
               {/* Hotspots */}
@@ -843,6 +1096,39 @@ export default function App() {
                   );
                 })}
               </AnimatePresence>
+
+              {/* Room name on hover (desktop) / focus (keyboard) */}
+              <AnimatePresence>
+                {hoveredRoom && (
+                  <motion.g
+                    key={`label-${hoveredRoom.id}`}
+                    className="pointer-events-none"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.15 }}
+                  >
+                    <rect
+                      x={hoveredRoom.labelX - (hoveredRoom.name.length * 5.2 + 14)}
+                      y={hoveredRoom.labelY - 15}
+                      width={hoveredRoom.name.length * 10.4 + 28}
+                      height={30}
+                      rx={15}
+                      fill="#000000"
+                    />
+                    <text
+                      x={hoveredRoom.labelX}
+                      y={hoveredRoom.labelY + 6}
+                      textAnchor="middle"
+                      fill="#FFFFFF"
+                      fontSize={17}
+                      className="font-display"
+                    >
+                      {hoveredRoom.name}
+                    </text>
+                  </motion.g>
+                )}
+              </AnimatePresence>
             </svg>
           </div>
         </div>
@@ -853,8 +1139,9 @@ export default function App() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="max-w-md"
+            className="max-w-md flex flex-col items-center gap-4"
           >
+            <ProgressPill found={discoveredHotspots.size} total={totalHotspots} />
             <p className="text-base md:text-lg font-medium leading-snug text-stone-800">
               WELCOME TO <span className="font-bold text-black uppercase">CHARITY and BRYAN'S</span> HOUSE.<br/>Tap into the floorplan to begin your expedition. Study the local furniture, uncover hidden artifacts, and see if you can log all our favorite things. 
             </p>
@@ -1003,6 +1290,24 @@ const ZoomModal = ({
     isScrollable: false
   });
   const scrollRef = React.useRef<HTMLDivElement>(null);
+  const [hoveredSpotId, setHoveredSpotId] = React.useState<string | null>(null);
+
+  const foundInRoom = room.hotspots.filter(s => discoveredHotspots.has(s.id)).length;
+  const activeIndex = activeHotspot ? room.hotspots.findIndex(s => s.id === activeHotspot.id) : -1;
+  const nextHotspot = room.hotspots.length > 1 && activeIndex >= 0
+    ? room.hotspots[(activeIndex + 1) % room.hotspots.length]
+    : null;
+
+  // Escape steps back: item -> room -> floor plan
+  React.useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (activeHotspot) onActiveHotspotChange(null);
+      else onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeHotspot, onActiveHotspotChange, onClose]);
 
   // Prevent background scroll when modal is open
   React.useEffect(() => {
@@ -1096,12 +1401,11 @@ const ZoomModal = ({
               className="w-full h-full"
               preserveAspectRatio="xMidYMid meet"
             >
-              <g filter="url(#hand-drawn)">
-                <path
-                  d={room.path}
-                  className="fill-[#FFFFFF] stroke-black stroke-[8px]"
-                  style={{ opacity: activeHotspot ? 0.3 : 1, transition: 'opacity 0.5s ease' }}
-                />
+              <WallMask id="zoom-walls" roomId={room.id} width={14} />
+              <g filter="url(#hand-drawn)" style={{ opacity: activeHotspot ? 0.3 : 1, transition: 'opacity 0.5s ease' }}>
+                <path d={room.path} fill="#FFFFFF" />
+                <path d={room.path} fill="none" stroke="#000000" strokeWidth={8} strokeLinejoin="round" mask="url(#zoom-walls)" />
+                <DoorSwings roomId={room.id} />
               </g>
               
               {/* Hotspots in zoomed view */}
@@ -1116,7 +1420,7 @@ const ZoomModal = ({
                     className="cursor-pointer"
                     onClick={(e) => onHotspotClick(spot, e)}
                     animate={{ 
-                      scale: isSelected ? 1.5 : 1,
+                      scale: isSelected ? 1.5 : hoveredSpotId === spot.id ? 1.2 : 1,
                       opacity: activeHotspot && !isSelected ? 0.2 : 1
                     }}
                     whileHover={{ scale: isSelected ? 1.6 : 1.25 }}
@@ -1189,82 +1493,103 @@ const ZoomModal = ({
           </motion.div>
         </div>
 
+        {/* Close */}
+        <button
+          onClick={onClose}
+          aria-label="Close room"
+          className="absolute top-4 right-4 lg:top-6 lg:right-6 z-30 w-11 h-11 rounded-full bg-white border-2 border-black flex items-center justify-center hover:bg-stone-100 active:scale-95 transition"
+        >
+          <X size={20} />
+        </button>
+
         {/* Details Panel */}
-        <div className="flex-1 w-full lg:w-[400px] xl:w-[500px] bg-white/40 lg:backdrop-blur-lg border-t lg:border-t-0 lg:border-l border-white/20 relative z-10 lg:h-full shadow-[-20px_0_50px_rgba(0,0,0,0.05)] flex flex-col overflow-hidden">
+        <div className="flex-1 min-h-0 w-full lg:flex-none lg:w-[420px] xl:w-[500px] bg-white/40 lg:backdrop-blur-lg border-t lg:border-t-0 lg:border-l border-white/20 relative z-10 lg:h-full shadow-[-20px_0_50px_rgba(0,0,0,0.05)] flex flex-col overflow-hidden">
           <AnimatePresence mode="wait">
             {!activeHotspot ? (
               <motion.div
                 key="room-details"
-                initial={{ x: -100, opacity: 0 }}
+                initial={{ x: -60, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
-                exit={{ x: 100, opacity: 0 }}
-                transition={{ duration: 0.4, ease: "easeInOut" }}
-                className="flex-1 flex flex-col h-full p-8 lg:p-16"
+                exit={{ x: 60, opacity: 0 }}
+                transition={{ duration: 0.35, ease: "easeInOut" }}
+                className="flex-1 min-h-0 flex flex-col p-6 md:p-10 lg:p-12"
               >
                 <div 
                   ref={scrollRef}
                   onScroll={handleScroll}
-                  className={`overflow-y-auto pr-4 custom-scrollbar flex-1 min-h-0 ${getFadeClass()}`}
+                  className={`overflow-y-auto pr-2 custom-scrollbar flex-1 min-h-0 ${getFadeClass()}`}
                 >
-                  <div className="mb-8 md:mb-12">
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.1 }}
-                    >
-                      <h2 className="text-3xl md:text-5xl lg:text-7xl font-display font-bold leading-[0.9] mb-4 md:mb-6">
-                        {room.name}
-                      </h2>
-                      <div className="h-2 w-24 bg-black rounded-full" />
-                    </motion.div>
+                  <div className="mb-5 md:mb-8 pr-12 lg:pr-10">
+                    <h2 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold leading-[0.95] mb-4">
+                      {room.name}
+                    </h2>
+                    <div className="flex items-center gap-4">
+                      <div className="h-2 w-16 bg-black rounded-full" />
+                      {room.hotspots.length > 0 && (
+                        <span className="text-sm md:text-base font-bold text-stone-600">
+                          {foundInRoom} of {room.hotspots.length} found
+                        </span>
+                      )}
+                    </div>
                   </div>
                   
-                  <motion.p 
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.3 }}
-                    className="text-base md:text-xl lg:text-2xl text-stone-900 leading-snug mb-8 md:mb-12 font-medium"
-                  >
+                  <p className="text-base md:text-xl text-stone-900 leading-snug mb-6 md:mb-10 font-medium">
                     {room.description}
-                  </motion.p>
+                  </p>
 
                   {room.hotspots.length > 0 ? (
-                    <div className="space-y-8">
-                      <div className="grid grid-cols-1 gap-5">
+                    <>
+                      <p className="text-sm text-stone-500 mb-3">
+                        Tap a shape on the map, or pick one here.
+                      </p>
+                      <ul className="space-y-3">
                         {room.hotspots.map((spot) => {
                           const isDiscovered = discoveredHotspots.has(spot.id);
                           return (
-                            <motion.button
-                              key={`list-spot-${spot.id}`}
-                              onClick={(e) => onHotspotClick(spot, e)}
-                              whileTap={{ scale: 0.98 }}
-                              className={`flex items-center gap-4 md:gap-6 p-4 md:p-6 rounded-[2rem] border-2 transition-all text-left group ${
-                                isDiscovered 
-                                  ? 'border-black hover:bg-stone-50' 
-                                  : 'border-dashed border-black/20 grayscale'
-                              }`}
-                            >
-                              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 group-hover:rotate-12 transition-transform ${
-                                isDiscovered ? 'bg-black' : 'bg-stone-900'
-                              }`}>
-                                <MapPin size={24} className="text-white" />
-                              </div>
-                              <div>
-                                <p className="font-black text-stone-900 text-lg md:text-xl">
-                                  {isDiscovered ? spot.title : '???'}
-                                </p>
-                                <p className="text-xs md:text-sm text-stone-400 font-medium line-clamp-1 leading-tight">
-                                  {isDiscovered ? (spot.acquired ? `Acquired from ${spot.acquired}` : spot.description) : 'Click to discover'}
-                                </p>
-                              </div>
-                            </motion.button>
+                            <li key={`list-spot-${spot.id}`}>
+                              <motion.button
+                                onClick={(e) => onHotspotClick(spot, e)}
+                                onMouseEnter={() => setHoveredSpotId(spot.id)}
+                                onMouseLeave={() => setHoveredSpotId(null)}
+                                onFocus={() => setHoveredSpotId(spot.id)}
+                                onBlur={() => setHoveredSpotId(null)}
+                                whileTap={{ scale: 0.98 }}
+                                className={`w-full min-h-[76px] flex items-center gap-4 p-3 pr-4 rounded-[1.75rem] border-2 transition-colors text-left ${
+                                  isDiscovered 
+                                    ? 'border-black bg-white/60 hover:bg-white' 
+                                    : 'border-dashed border-black/25 hover:border-black/60 hover:bg-white/40'
+                                }`}
+                              >
+                                <span className="w-14 h-14 rounded-2xl bg-white border-2 border-black/10 flex items-center justify-center shrink-0 overflow-hidden">
+                                  {spot.customIcon ? (
+                                    <img
+                                      src={spot.customIcon}
+                                      alt=""
+                                      className="w-11 h-11 object-contain"
+                                      style={isDiscovered ? undefined : { filter: 'brightness(0)', opacity: 0.35 }}
+                                    />
+                                  ) : (
+                                    <MapPin size={22} />
+                                  )}
+                                </span>
+                                <span className="flex-1 min-w-0">
+                                  <span className="block font-black text-stone-900 text-lg md:text-xl leading-tight">
+                                    {isDiscovered ? spot.title : '???'}
+                                  </span>
+                                  <span className="block text-sm text-stone-500 font-medium truncate">
+                                    {isDiscovered ? (spot.acquired ?? spot.description) : 'Tap to reveal'}
+                                  </span>
+                                </span>
+                                <ChevronRight size={20} className="text-stone-400 shrink-0" />
+                              </motion.button>
+                            </li>
                           );
                         })}
-                      </div>
-                    </div>
+                      </ul>
+                    </>
                   ) : (
-                    <div className="p-12 rounded-[3rem] bg-stone-50 border-2 border-dashed border-stone-100 text-center">
-                      <p className="text-stone-300 font-bold italic text-lg">No specific highlights yet.</p>
+                    <div className="p-10 rounded-[2rem] border-2 border-dashed border-black/10 text-center">
+                      <p className="text-stone-400 font-bold text-lg">Nothing hidden here yet.</p>
                     </div>
                   )}
                 </div>
@@ -1272,23 +1597,23 @@ const ZoomModal = ({
                 <motion.button
                   onClick={onClose}
                   whileTap={{ scale: 0.98 }}
-                  className="mt-8 md:mt-12 w-full py-4 md:py-6 bg-black text-white rounded-[2rem] text-base md:text-xl font-black hover:bg-stone-900 transition-all flex items-center justify-center gap-4 hover:translate-y-[-4px]"
+                  className="mt-5 md:mt-8 w-full py-4 md:py-5 bg-black text-white rounded-[2rem] text-base md:text-lg font-black hover:bg-stone-800 transition-colors flex items-center justify-center gap-3"
                 >
-                  <Home size={24} />
-                  Back to Floorplan
+                  <Home size={22} />
+                  Back to floor plan
                 </motion.button>
               </motion.div>
             ) : (
               <motion.div
-                key="hotspot-details"
-                initial={{ x: -100, opacity: 0 }}
+                key={`hotspot-details-${activeHotspot.id}`}
+                initial={{ x: -60, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
-                exit={{ x: 100, opacity: 0 }}
-                transition={{ duration: 0.4, ease: "easeInOut" }}
-                className="flex-1 flex flex-col h-full p-8 lg:p-16"
+                exit={{ x: 60, opacity: 0 }}
+                transition={{ duration: 0.35, ease: "easeInOut" }}
+                className="flex-1 min-h-0 flex flex-col p-6 md:p-10 lg:p-12 lg:pt-24"
               >
-                <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar flex flex-row lg:flex-col gap-6 md:gap-8">
-                  <div className="relative rounded-[1.5rem] md:rounded-[2.5rem] overflow-hidden border-4 border-black aspect-square bg-stone-100 flex items-center justify-center shrink-0 w-1/3 lg:w-full">
+                <div className="flex-1 min-h-0 overflow-y-auto pr-2 custom-scrollbar">
+                  <div className="w-full aspect-[4/3] max-h-[22vh] md:max-h-[30vh] lg:max-h-[42vh] rounded-[1.5rem] md:rounded-[2rem] overflow-hidden border-4 border-black bg-stone-100 flex items-center justify-center">
                     {activeHotspot.image ? (
                       <img 
                         src={activeHotspot.image} 
@@ -1297,39 +1622,47 @@ const ZoomModal = ({
                         referrerPolicy="no-referrer"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-stone-300">
-                        <MapPin size={64} />
-                      </div>
+                      <MapPin size={56} className="text-stone-300" />
                     )}
                   </div>
 
-                  <div className="space-y-4 flex-1">
-                    <h3 className="text-2xl md:text-4xl lg:text-5xl font-display font-bold leading-none">
+                  <div className="mt-5 md:mt-8 space-y-3">
+                    <h3 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold leading-none">
                       {activeHotspot.title}
                     </h3>
-                    <div className="h-1.5 w-16 bg-black rounded-full" />
-                    
-                    <p className="text-sm md:text-lg lg:text-xl text-stone-700 leading-snug font-medium">
+                    <div className="h-1.5 w-14 bg-black rounded-full" />
+                    <p className="text-base md:text-lg lg:text-xl text-stone-800 leading-snug font-medium">
                       {activeHotspot.description}
                     </p>
-
                     {activeHotspot.acquired && (
-                      <div className="pt-4 flex items-center gap-3 text-stone-400 italic">
-                        <MapPin size={16} />
-                        <span className="text-sm">Acquired from {activeHotspot.acquired}</span>
-                      </div>
+                      <p className="pt-1 flex items-center gap-2 text-stone-500 text-sm md:text-base">
+                        <MapPin size={16} className="shrink-0" />
+                        {activeHotspot.acquired}
+                      </p>
                     )}
                   </div>
                 </div>
 
-                <motion.button
-                  onClick={() => onActiveHotspotChange(null)}
-                  whileTap={{ scale: 0.98 }}
-                  className="mt-8 md:mt-12 w-full py-4 md:py-6 bg-stone-100 text-black border-2 border-black rounded-[2rem] text-base md:text-xl font-black hover:bg-stone-200 transition-all flex items-center justify-center gap-4 hover:translate-y-[-4px]"
-                >
-                  <ArrowLeft size={24} />
-                  Back to {room.name}
-                </motion.button>
+                <div className="mt-5 md:mt-8 flex gap-3">
+                  <motion.button
+                    onClick={() => onActiveHotspotChange(null)}
+                    whileTap={{ scale: 0.98 }}
+                    className="flex-1 min-w-0 py-4 md:py-5 px-4 bg-white/70 text-black border-2 border-black rounded-[2rem] text-base md:text-lg font-black hover:bg-white transition-colors flex items-center justify-center gap-2"
+                  >
+                    <ArrowLeft size={20} className="shrink-0" />
+                    <span className="truncate">{room.name}</span>
+                  </motion.button>
+                  {nextHotspot && (
+                    <motion.button
+                      onClick={(e) => onHotspotClick(nextHotspot, e)}
+                      whileTap={{ scale: 0.98 }}
+                      className="flex-1 min-w-0 py-4 md:py-5 px-4 bg-black text-white rounded-[2rem] text-base md:text-lg font-black hover:bg-stone-800 transition-colors flex items-center justify-center gap-2"
+                    >
+                      <span className="truncate">Next item</span>
+                      <ChevronRight size={20} className="shrink-0" />
+                    </motion.button>
+                  )}
+                </div>
               </motion.div>
             )}
           </AnimatePresence>
