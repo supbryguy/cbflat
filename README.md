@@ -43,6 +43,8 @@ src/App.tsx            The main app: rooms, doors, hotspots, lock screen and cel
 src/GuestWall.tsx      Picking a favourite and the guest wall
 src/doodles.tsx        Shared hand-drawn bits (the scribble underline)
 api/favourites.ts      Serverless function that saves and lists guest picks (Vercel Blob)
+api/admin.ts           Serverless function for the admin page (lists and deletes picks)
+src/AdminPage.tsx      The admin page for removing notes
 src/index.css          Fonts and a few global styles
 public/hotspots/       Doodle drawings for each item (PNG, transparent background)
 public/hotspotsphotos/ Photos of the real items (JPG)
@@ -89,9 +91,10 @@ If a push doesn't show up on the live site, open the cbflat project in Vercel, g
 
 Picks are saved as small JSON files in the `cbflat-guestbook` Vercel Blob store, which is connected to the project through the `BLOB_READ_WRITE_TOKEN` variable. Live picks go in the `favourites/` folder; picks made on preview deployments go in `preview-favourites/`, so testing never touches the live wall.
 
-- Notes show up straight away. To remove one, open the project in Vercel, go to Storage → cbflat-guestbook, find the file in `favourites/` and delete it.
+- Notes show up straight away. To remove one, type the admin password on the lock screen instead of the passcode. It opens an admin page listing every pick, with a delete button on each. (If the site is already unlocked, long-press the title to lock it first.)
+- The admin password is stored only in the `ADMIN_PASSWORD` environment variable on Vercel and checked on the server, so it isn't in the site's code. To change it, edit that variable in the project's settings and redeploy.
 - Each browser has one pick, which the guest can change. Without logins, someone could still post again from another device.
-- When running locally (`npm run dev` or `npm run preview`), the wall is kept in memory and resets when the server stops.
+- When running locally (`npm run dev` or `npm run preview`), the wall is kept in memory and resets when the server stops. To try the admin page locally, start the server with an `ADMIN_PASSWORD=...` of your choice in front of the command.
 
 ## Built with
 
