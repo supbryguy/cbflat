@@ -566,7 +566,7 @@ export default function App() {
           spread: 100,
           origin: { y: 0.6 },
           colors: ['#8CC63F', '#000000', '#FFFFFF'],
-          zIndex: 1000
+          zIndex: 205
         });
       }
     };
@@ -721,7 +721,7 @@ export default function App() {
         spread: 70,
         origin,
         colors: ['#8CC63F', '#000000', '#FFFFFF'],
-        zIndex: 1000
+        zIndex: 205
       });
       const newDiscovered = new Set(discoveredHotspots);
       newDiscovered.add(spot.id);
@@ -1154,6 +1154,7 @@ export default function App() {
         {showCongrats && (
           <CongratsModal 
             key="congrats-modal-wrapper"
+            total={totalHotspots}
             onClose={() => setShowCongrats(false)} 
           />
         )}
@@ -1166,78 +1167,97 @@ export default function App() {
 }
 
 // Congrats Modal Component
-const CongratsModal = ({ onClose }: { onClose: () => void, key?: React.Key }) => {
-  React.useEffect(() => {
-    const duration = 5 * 1000;
-    const animationEnd = Date.now() + duration;
-    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 1000 };
+const CONFETTI_COLORS = ['#8CC63F', '#000000', '#FFFFFF'];
 
-    const randomInRange = (min: number, max: number) => Math.random() * (max - min) + min;
+const CongratsModal = ({ onClose, total }: { onClose: () => void; total: number; key?: React.Key }) => {
+  const reduce = useReducedMotion();
+  const doodles = useMemo(
+    () => ROOMS.flatMap(room => room.hotspots).filter(spot => spot.customIcon),
+    []
+  );
 
-    const interval: any = setInterval(function() {
-      const timeLeft = animationEnd - Date.now();
-
-      if (timeLeft <= 0) {
-        return clearInterval(interval);
-      }
-
-      const particleCount = 50 * (timeLeft / duration);
-      // since particles fall down, start a bit higher than random
-      confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } });
-      confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } });
+  // Side cannons of confetti for a few seconds; it renders between the dimmed backdrop and the card
+  useEffect(() => {
+    if (reduce) return;
+    const duration = 4000;
+    const end = Date.now() + duration;
+    const interval = setInterval(() => {
+      const timeLeft = end - Date.now();
+      if (timeLeft <= 0) return clearInterval(interval);
+      const particleCount = Math.round(40 * (timeLeft / duration));
+      const shared = { particleCount, startVelocity: 30, spread: 360, ticks: 70, zIndex: 205, colors: CONFETTI_COLORS };
+      confetti({ ...shared, origin: { x: 0.1 + Math.random() * 0.2, y: Math.random() - 0.2 } });
+      confetti({ ...shared, origin: { x: 0.7 + Math.random() * 0.2, y: Math.random() - 0.2 } });
     }, 250);
-
     return () => clearInterval(interval);
-  }, []);
+  }, [reduce]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
-    >
+    <>
       <motion.div
-        initial={{ scale: 0.8, y: 20, opacity: 0 }}
-        animate={{ scale: 1, y: 0, opacity: 1 }}
-        exit={{ scale: 0.8, y: 20, opacity: 0 }}
-        className="bg-[#fff6e6] rounded-[3rem] p-12 max-w-lg w-full text-center space-y-8 border-4 border-black shadow-[12px_12px_0px_0px_rgba(0,0,0,1)]"
-        style={{ 
-          backgroundImage: 'linear-gradient(180deg, #fff6e6 0%, #ffe7ba 100%)'
-        }}
+        className="fixed inset-0 z-[200] bg-stone-950/70 backdrop-blur-sm"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        onClick={onClose}
+      />
+      <motion.div
+        className="fixed inset-0 z-[210] flex items-center justify-center p-5 pointer-events-none"
+        initial={{ opacity: 0, scale: 0.9, y: 24 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 12 }}
+        transition={{ type: 'spring', stiffness: 260, damping: 22 }}
       >
-        <div className="flex justify-center">
-          <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center border-4 border-black">
-            <motion.div
-              animate={{ 
-                rotate: [0, -10, 10, -10, 10, 0],
-                scale: [1, 1.2, 1, 1.2, 1]
-              }}
-              transition={{ repeat: Infinity, duration: 2 }}
-            >
-              <MapPin size={48} className="text-black" />
-            </motion.div>
-          </div>
-        </div>
-        
-        <div className="space-y-4">
-          <h2 className="text-5xl font-display font-black leading-none uppercase italic">
-            CONGRATULATIONS
-          </h2>
-          <p className="text-xl font-medium text-stone-900 leading-snug">
-            You've successfully discovered all the hidden hotspots in the house. <br />You're a true CB!
-          </p>
-        </div>
-
-        <motion.button 
-          onClick={onClose}
-          whileTap={{ scale: 0.95 }}
-          className="w-full py-6 bg-black text-white rounded-2xl text-2xl font-black hover:scale-105 transition-all shadow-[6px_6px_0px_0px_rgba(255,255,255,0.3)]"
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="congrats-title"
+          className="pointer-events-auto w-full max-w-md rounded-[2.5rem] border-[3px] border-black p-7 md:p-10 text-center shadow-[10px_10px_0px_0px_rgba(0,0,0,1)]"
+          style={{ background: '#fff6e6', backgroundImage: 'linear-gradient(180deg, #fff6e6 0%, #ffe7ba 100%)' }}
         >
-          Awesome!
-        </motion.button>
+          {/* Sticker sheet of everything they found */}
+          <ul className="grid grid-cols-7 gap-1.5 md:gap-2 mb-6 md:mb-8" aria-label={`All ${total} items found`}>
+            {doodles.map((spot, i) => (
+              <motion.li
+                key={spot.id}
+                className="aspect-square rounded-xl bg-white border-2 border-black/10 flex items-center justify-center"
+                initial={reduce ? false : { opacity: 0, scale: 0.4, rotate: i % 2 ? 12 : -12 }}
+                animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                transition={{ delay: 0.25 + i * 0.05, type: 'spring', stiffness: 420, damping: 15 }}
+              >
+                <img src={spot.customIcon} alt={spot.title} className="w-[78%] h-[78%] object-contain" />
+              </motion.li>
+            ))}
+          </ul>
+
+          <h2 id="congrats-title" className="text-4xl md:text-5xl font-display font-bold leading-[1.05]">
+            you found everything!
+          </h2>
+          <ScribbleUnderline id="congrats-scribble" draw={!reduce} delay={0.9} className="mx-auto mt-2 h-4 md:h-5 w-48 md:w-64" />
+
+          <p className="mt-5 text-base md:text-lg text-stone-800 leading-snug">
+            All {total} hidden things in the cb flat, spotted.
+            <br />
+            You&apos;re a true CB!
+          </p>
+
+          <motion.button
+            onClick={onClose}
+            whileTap={{ scale: 0.97 }}
+            autoFocus
+            className="mt-7 md:mt-8 w-full py-4 md:py-5 bg-black text-white rounded-[2rem] text-lg md:text-xl font-bold hover:bg-stone-800 transition-colors"
+          >
+            keep exploring
+          </motion.button>
+        </div>
       </motion.div>
-    </motion.div>
+    </>
   );
 };
 
