@@ -1,7 +1,9 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { X, Home, MapPin, ChevronRight, ArrowLeft } from 'lucide-react';
+import { X, Home, MapPin, ChevronRight, ArrowLeft, Star } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { RoughFilter, ScribbleUnderline } from './doodles';
+import { GuestPicker, GuestWall, loadOwnFavourite, type Favourite, type WallItem } from './GuestWall';
 
 interface Hotspot {
   id: string;
@@ -393,32 +395,24 @@ const ProgressPill = ({ found, total }: { found: number; total: number }) => (
   </div>
 );
 
-// Hand-drawn wobble for one-off sketches outside the floor plan
-const RoughFilter = ({ id, scale = 3 }: { id: string; scale?: number }) => (
-  <filter id={id}>
-    <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" result="noise" />
-    <feDisplacementMap in="SourceGraphic" in2="noise" scale={scale} />
-  </filter>
+// Shown instead of the progress pill once every item is found
+const GuestWallButton = ({ picked, onClick }: { picked: boolean; onClick: () => void }) => (
+  <motion.button
+    onClick={onClick}
+    whileTap={{ scale: 0.97 }}
+    initial={{ scale: 0.9, opacity: 0 }}
+    animate={{ scale: 1, opacity: 1 }}
+    className="inline-flex items-center gap-2 rounded-full border-2 border-black bg-[#8CC63F] px-4 py-1.5 font-bold text-base md:text-lg shadow-[3px_3px_0_0_#000] hover:-translate-y-0.5 transition-transform"
+  >
+    <Star size={18} className="fill-black" aria-hidden="true" />
+    {picked ? 'see the guest wall' : 'all found! pick your favourite'}
+    <ChevronRight size={18} aria-hidden="true" />
+  </motion.button>
 );
 
-const SCRIBBLE_PATH = 'M 6 18 C 50 8, 95 24, 140 15 S 230 6, 280 16 S 330 22, 344 12';
-
-const ScribbleUnderline = ({ id, draw = false, delay = 0, className = '' }: { id: string; draw?: boolean; delay?: number; className?: string }) => (
-  <svg viewBox="0 0 350 30" preserveAspectRatio="none" className={className} aria-hidden="true">
-    <defs><RoughFilter id={id} scale={4} /></defs>
-    <motion.path
-      d={SCRIBBLE_PATH}
-      fill="none"
-      stroke="#000000"
-      strokeWidth={7}
-      strokeLinecap="round"
-      filter={`url(#${id})`}
-      initial={draw ? { pathLength: 0 } : false}
-      animate={{ pathLength: 1 }}
-      transition={{ delay, duration: 0.7, ease: 'easeInOut' }}
-    />
-  </svg>
-);
+const WALL_ITEMS: WallItem[] = ROOMS.flatMap(room => room.hotspots)
+  .filter(spot => spot.customIcon)
+  .map(spot => ({ id: spot.id, title: spot.title, icon: spot.customIcon! }));
 
 const TitleLockup = ({ underlineId }: { underlineId: string }) => (
   <span className="inline-flex flex-col items-start leading-[0.82]">
@@ -614,8 +608,13 @@ export default function App() {
     return new Set();
   });
   const [showCongrats, setShowCongrats] = useState(false);
+  // Guest wall: unlocked once every item is found
+  const [guestView, setGuestView] = useState<'pick' | 'wall' | null>(null);
+  const [justPosted, setJustPosted] = useState<Favourite | null>(null);
+  const [hasPicked, setHasPicked] = useState(() => typeof window !== 'undefined' && !!loadOwnFavourite());
 
   const totalHotspots = ROOMS.reduce((acc, room) => acc + room.hotspots.length, 0);
+  const allFound = discoveredHotspots.size >= totalHotspots;
 
   const handleReset = () => {
     setIsUnlocked(false);
@@ -625,6 +624,7 @@ export default function App() {
     setSelectedRoom(null);
     setActiveHotspot(null);
     setDiscoveredHotspots(new Set());
+    setGuestView(null);
   };
 
   // Long press logic for title reset
@@ -913,7 +913,11 @@ export default function App() {
               transition={{ delay: 0.2 }}
               className="max-w-md space-y-5"
             >
-              <ProgressPill found={discoveredHotspots.size} total={totalHotspots} />
+              {allFound ? (
+                <GuestWallButton picked={hasPicked} onClick={() => setGuestView(hasPicked ? 'wall' : 'pick')} />
+              ) : (
+                <ProgressPill found={discoveredHotspots.size} total={totalHotspots} />
+              )}
               <p className="text-lg xl:text-xl 2xl:text-2xl font-medium leading-snug text-stone-800">
                 WELCOME TO <span className="font-bold text-black uppercase">CHARITY and BRYAN'S</span> HOUSE.<br/>Tap into the floorplan to begin your expedition. Study and find all the hidden artifacts, and see if you can log all our favorite things
               </p>
@@ -1118,7 +1122,11 @@ export default function App() {
             transition={{ delay: 0.2 }}
             className="max-w-md flex flex-col items-center gap-3"
           >
-            <ProgressPill found={discoveredHotspots.size} total={totalHotspots} />
+            {allFound ? (
+                <GuestWallButton picked={hasPicked} onClick={() => setGuestView(hasPicked ? 'wall' : 'pick')} />
+              ) : (
+                <ProgressPill found={discoveredHotspots.size} total={totalHotspots} />
+              )}
             <p className="text-sm min-[400px]:text-base md:text-lg font-medium leading-snug text-stone-800">
               WELCOME TO <span className="font-bold text-black uppercase">CHARITY and BRYAN'S</span> HOUSE.<br/>Tap into the floorplan to begin your expedition. Study and find all the hidden artifacts, and see if you can log all our favorite things
             </p>
@@ -1156,6 +1164,32 @@ export default function App() {
             key="congrats-modal-wrapper"
             total={totalHotspots}
             onClose={() => setShowCongrats(false)} 
+            picked={hasPicked}
+            onPick={() => { setShowCongrats(false); setGuestView(hasPicked ? 'wall' : 'pick'); }}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence mode="wait">
+        {guestView === 'pick' && (
+          <GuestPicker
+            key="guest-picker"
+            items={WALL_ITEMS}
+            onClose={() => setGuestView(hasPicked ? 'wall' : null)}
+            onPosted={favourite => {
+              setJustPosted(favourite);
+              setHasPicked(true);
+              setGuestView('wall');
+            }}
+          />
+        )}
+        {guestView === 'wall' && (
+          <GuestWall
+            key="guest-wall"
+            items={WALL_ITEMS}
+            justPosted={justPosted}
+            onClose={() => setGuestView(null)}
+            onChangePick={() => setGuestView('pick')}
           />
         )}
       </AnimatePresence>
@@ -1169,7 +1203,7 @@ export default function App() {
 // Congrats Modal Component
 const CONFETTI_COLORS = ['#8CC63F', '#000000', '#FFFFFF'];
 
-const CongratsModal = ({ onClose, total }: { onClose: () => void; total: number; key?: React.Key }) => {
+const CongratsModal = ({ onClose, onPick, picked, total }: { onClose: () => void; onPick: () => void; picked: boolean; total: number; key?: React.Key }) => {
   const reduce = useReducedMotion();
   const doodles = useMemo(
     () => ROOMS.flatMap(room => room.hotspots).filter(spot => spot.customIcon),
@@ -1244,17 +1278,23 @@ const CongratsModal = ({ onClose, total }: { onClose: () => void; total: number;
           <p className="mt-5 text-base md:text-lg text-stone-800 leading-snug">
             All {total} hidden things in the cb flat, spotted.
             <br />
-            You&apos;re a true CB!
+            You&apos;re a true CB!{!picked && ' Now pick your favourite for the guest wall.'}
           </p>
 
           <motion.button
-            onClick={onClose}
+            onClick={onPick}
             whileTap={{ scale: 0.97 }}
             autoFocus
             className="mt-7 md:mt-8 w-full py-4 md:py-5 bg-black text-white rounded-[2rem] text-lg md:text-xl font-bold hover:bg-stone-800 transition-colors"
           >
-            keep exploring
+            {picked ? 'see the guest wall' : 'pick your favourite'}
           </motion.button>
+          <button
+            onClick={onClose}
+            className="mt-3 w-full py-2 text-base md:text-lg font-bold text-stone-700 hover:text-black hover:underline"
+          >
+            keep exploring
+          </button>
         </div>
       </motion.div>
     </>

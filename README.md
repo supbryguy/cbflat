@@ -12,6 +12,7 @@ Live at [cbflat.vercel.app](https://cbflat.vercel.app).
 - **Hidden items:** each room has grey silhouettes to discover. Finding one sets off confetti and shows the doodle in colour, a photo, and where it came from.
 - **Progress:** a "found" counter on the main page and in each room. Finding everything triggers a celebration.
 - **Lock screen:** a doodled front door that swings open on the right passcode.
+- **Guest wall:** unlocks once every item is found. Guests pick their favourite item, add their name and an optional short note, and see a ranking of the most loved items plus everyone's notes.
 
 ## Running it locally
 
@@ -38,7 +39,10 @@ Other scripts:
 ## Project layout
 
 ```
-src/App.tsx            The whole app: rooms, doors, hotspots and every screen
+src/App.tsx            The main app: rooms, doors, hotspots, lock screen and celebration
+src/GuestWall.tsx      Picking a favourite and the guest wall
+src/doodles.tsx        Shared hand-drawn bits (the scribble underline)
+api/favourites.ts      Serverless function that saves and lists guest picks (Vercel Blob)
 src/index.css          Fonts and a few global styles
 public/hotspots/       Doodle drawings for each item (PNG, transparent background)
 public/hotspotsphotos/ Photos of the real items (JPG)
@@ -81,6 +85,14 @@ The site is hosted on Vercel and connected to this repo. Every push to `main` de
 
 If a push doesn't show up on the live site, open the cbflat project in Vercel, go to Deployments, and redeploy the latest commit. If pushes never trigger a deploy, reconnect the repo under Settings → Git.
 
+## The guest wall
+
+Picks are saved as small JSON files in the `cbflat-guestbook` Vercel Blob store, which is connected to the project through the `BLOB_READ_WRITE_TOKEN` variable. Live picks go in the `favourites/` folder; picks made on preview deployments go in `preview-favourites/`, so testing never touches the live wall.
+
+- Notes show up straight away. To remove one, open the project in Vercel, go to Storage → cbflat-guestbook, find the file in `favourites/` and delete it.
+- Each browser has one pick, which the guest can change. Without logins, someone could still post again from another device.
+- When running locally (`npm run dev` or `npm run preview`), the wall is kept in memory and resets when the server stops.
+
 ## Built with
 
-React, Vite, Tailwind CSS, Motion and canvas-confetti, with the [Pangolin](https://fonts.google.com/specimen/Pangolin) font.
+React, Vite, Tailwind CSS, Motion, canvas-confetti and Vercel Blob, with the [Pangolin](https://fonts.google.com/specimen/Pangolin) font.
