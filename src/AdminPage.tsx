@@ -18,19 +18,12 @@ const adminRequest = async (password: string, body: Record<string, unknown>) => 
     body: JSON.stringify({ password, ...body }),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'something went wrong, try again');
+  if (!res.ok) throw new Error(`${data.error || 'something went wrong, try again'} (${res.status})`);
   return data;
 };
 
-// Ask the server whether a code is the admin password (used by the lock screen)
-export const checkAdminPassword = async (password: string) => {
-  try {
-    await adminRequest(password, { action: 'check' });
-    return true;
-  } catch {
-    return false;
-  }
-};
+// Typed on the lock screen instead of the passcode to open this page (also checked by api/admin.ts)
+export const ADMIN_PASSWORD = '150723';
 
 export const AdminPage = ({ password, items, onExit }: { password: string; items: WallItem[]; onExit: () => void; key?: React.Key }) => {
   const [entries, setEntries] = useState<AdminEntry[] | null>(null);

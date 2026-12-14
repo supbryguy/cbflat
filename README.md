@@ -92,9 +92,9 @@ If a push doesn't show up on the live site, open the cbflat project in Vercel, g
 Picks are saved as small JSON files in the `cbflat-guestbook` Vercel Blob store, which is connected to the project through the `BLOB_READ_WRITE_TOKEN` variable. Live picks go in the `favourites/` folder; picks made on preview deployments go in `preview-favourites/`, so testing never touches the live wall.
 
 - Notes show up straight away. To remove one, type the admin password on the lock screen instead of the passcode. It opens an admin page listing every pick, with a delete button on each. (If the site is already unlocked, long-press the title to lock it first.)
-- The admin password is stored only in the `ADMIN_PASSWORD` environment variable on Vercel and checked on the server, so it isn't in the site's code. To change it, edit that variable in the project's settings and redeploy.
+- The admin password is `ADMIN_PASSWORD` in `src/AdminPage.tsx` and `api/admin.ts`; change both to change it. Like the passcode, it's in the site's code, so it's a friendly gate rather than real security.
 - Each browser has one pick, which the guest can change. Without logins, someone could still post again from another device.
-- When running locally (`npm run dev` or `npm run preview`), the wall is kept in memory and resets when the server stops. To try the admin page locally, start the server with an `ADMIN_PASSWORD=...` of your choice in front of the command.
+- When running locally (`npm run dev` or `npm run preview`), the wall is kept in memory and resets when the server stops.
 
 ## Built with
 

@@ -3,7 +3,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { X, Home, MapPin, ChevronRight, ArrowLeft, Star } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { RoughFilter, ScribbleUnderline } from './doodles';
-import { AdminPage, checkAdminPassword } from './AdminPage';
+import { AdminPage, ADMIN_PASSWORD } from './AdminPage';
 import { GuestPicker, GuestWall, loadOwnFavourite, type Favourite, type WallItem } from './GuestWall';
 
 interface Hotspot {
@@ -530,7 +530,6 @@ export default function App() {
   const [showIntro, setShowIntro] = useState(false);
   // Set when the admin password is typed on the lock screen; kept in memory only
   const [adminPassword, setAdminPassword] = useState<string | null>(null);
-  const [checking, setChecking] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const endIntro = React.useCallback(() => setShowIntro(false), []);
 
@@ -573,9 +572,15 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const handleUnlock = async (e?: React.FormEvent) => {
+  const handleUnlock = (e?: React.FormEvent) => {
     e?.preventDefault();
-    if (doorOpening || checking) return;
+    if (doorOpening) return;
+    if (passcode.trim() === ADMIN_PASSWORD) {
+      setAdminPassword(ADMIN_PASSWORD);
+      setPasscode('');
+      setShowError(false);
+      return;
+    }
     if (passcode.toLowerCase() === 'thecbflat') {
       setError(false);
       setShowError(false);
@@ -587,19 +592,6 @@ export default function App() {
         setDoorOpening(false);
       }, prefersReducedMotion ? 100 : 750);
     } else {
-      // Anything else might be the admin password, which only the server knows
-      const code = passcode.trim();
-      if (code) {
-        setChecking(true);
-        const isAdmin = await checkAdminPassword(code);
-        setChecking(false);
-        if (isAdmin) {
-          setAdminPassword(code);
-          setPasscode('');
-          setShowError(false);
-          return;
-        }
-      }
       setError(true);
       setShowError(true);
       setPasscode('');
@@ -868,10 +860,10 @@ export default function App() {
                 <motion.button
                   whileTap={{ scale: 0.98 }}
                   type="submit"
-                  disabled={doorOpening || checking}
+                  disabled={doorOpening}
                   className="w-full bg-black text-white py-4 rounded-2xl text-xl font-bold flex items-center justify-center gap-2 hover:bg-stone-800 transition-colors disabled:opacity-90"
                 >
-                  {doorOpening ? 'come on in' : checking ? 'checking…' : 'Unlock'}
+                  {doorOpening ? 'come on in' : 'Unlock'}
                   <ChevronRight size={22} />
                 </motion.button>
               </form>

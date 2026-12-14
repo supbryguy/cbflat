@@ -1,5 +1,5 @@
 // Admin for the guest wall: list every pick with its file id, and delete one.
-// The password lives only in the ADMIN_PASSWORD environment variable on Vercel, never in the site's code.
+// The password matches the one the lock screen checks (src/AdminPage.tsx). ADMIN_PASSWORD on Vercel, if set, also works.
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { del, list } from '@vercel/blob';
 
@@ -14,10 +14,12 @@ const json = (body: unknown, status = 200) =>
 
 const digest = (text: string) => createHash('sha256').update(text).digest();
 
+const ADMIN_PASSWORD = '150723';
+
 const passwordMatches = (given: unknown) => {
-  const expected = process.env.ADMIN_PASSWORD;
-  if (!expected || typeof given !== 'string' || !given) return false;
-  return timingSafeEqual(digest(given), digest(expected));
+  if (typeof given !== 'string' || !given) return false;
+  const accepted = [ADMIN_PASSWORD, process.env.ADMIN_PASSWORD?.trim()].filter(Boolean) as string[];
+  return accepted.some(expected => timingSafeEqual(digest(given.trim()), digest(expected)));
 };
 
 export async function POST(request: Request) {
