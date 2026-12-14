@@ -4,7 +4,7 @@ import { X, Home, MapPin, ChevronRight, ArrowLeft, Star } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { RoughFilter, ScribbleUnderline } from './doodles';
 import { AdminPage, ADMIN_PASSWORD } from './AdminPage';
-import { GuestPicker, GuestWall, loadOwnFavourite, type Favourite, type WallItem } from './GuestWall';
+import { GuestPicker, GuestWall, loadOwnFavourite, syncOwnFavourite, type Favourite, type WallItem } from './GuestWall';
 
 interface Hotspot {
   id: string;
@@ -624,6 +624,15 @@ export default function App() {
 
   const totalHotspots = ROOMS.reduce((acc, room) => acc + room.hotspots.length, 0);
   const allFound = discoveredHotspots.size >= totalHotspots;
+
+  // Once the wall is unlocked, ask the server whether this guest already has a pick,
+  // so they're recognised even if this browser forgot (one pick per guest)
+  useEffect(() => {
+    if (!isUnlocked || !allFound) return;
+    syncOwnFavourite().then(own => {
+      if (own !== undefined) setHasPicked(!!own);
+    });
+  }, [isUnlocked, allFound]);
 
   const handleReset = () => {
     setIsUnlocked(false);

@@ -15,6 +15,14 @@ export interface Favourite {
   name: string;
   note: string;
   at: number;
+  /** Stable id for the guest who made the pick (set by the server) */
+  guest?: string;
+}
+
+interface WallResponse {
+  favourites: Favourite[];
+  /** The id of the guest asking, if the server recognises them */
+  mine: string | null;
 }
 
 const API = '/api/favourites';
@@ -35,7 +43,33 @@ export const loadOwnFavourite = (): Favourite | null => {
   }
 };
 
-// A random id kept in this browser, so a guest can change their own pick later
+const fetchWall = async (): Promise<WallResponse> => {
+  const res = await fetch(API, { cache: 'no-store', credentials: 'same-origin' });
+  if (!res.ok) throw new Error('could not load the guest wall');
+  const data = await res.json();
+  return { favourites: Array.isArray(data.favourites) ? data.favourites : [], mine: data.mine ?? null };
+};
+
+const saveOwn = (favourite: Favourite | null) => {
+  if (favourite) localStorage.setItem(OWN_KEY, JSON.stringify(favourite));
+  else localStorage.removeItem(OWN_KEY);
+};
+
+// Ask the server for this guest's current pick, so a guest is recognised on any later visit.
+// Returns null if they haven't picked (or their pick was removed), undefined if the server can't be reached.
+export const syncOwnFavourite = async (): Promise<Favourite | null | undefined> => {
+  try {
+    const { favourites, mine } = await fetchWall();
+    if (!mine) return loadOwnFavourite();
+    const own = favourites.find(f => f.guest === mine) ?? null;
+    saveOwn(own);
+    return own;
+  } catch {
+    return undefined;
+  }
+};
+
+// A random id kept in this browser (the server also keeps it in a cookie), so a guest can change their own pick later
 const guestKey = () => {
   let key = localStorage.getItem(GUEST_KEY);
   if (!key) {
@@ -133,7 +167,20 @@ export const GuestPicker = ({
   const [honeypot, setHoneypot] = useState('');
   const [status, setStatus] = useState<'idle' | 'saving' | 'error'>('idle');
   const [errorText, setErrorText] = useState('');
+  const touched = React.useRef(false);
+  const [hasPick, setHasPick] = useState(!!previous);
   useEscape(onClose);
+
+  // Fill in the guest's current pick from the server, in case this browser forgot it
+  useEffect(() => {
+    syncOwnFavourite().then(own => {
+      if (!own || touched.current) return;
+      setItemId(own.item);
+      setName(own.name);
+      setNote(own.note);
+      setHasPick(true);
+    });
+  }, []);
 
   const selected = items.find(i => i.id === itemId) ?? null;
   const canPost = !!selected && name.trim().length > 0 && status !== 'saving';
@@ -145,12 +192,14 @@ export const GuestPicker = ({
     try {
       const res = await fetch(API, {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ item: selected.id, name, note, guestKey: guestKey(), website: honeypot }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.favourite) throw new Error(data.error || 'could not save, try again');
-      localStorage.setItem(OWN_KEY, JSON.stringify(data.favourite));
+      if (typeof data.guestKey === 'string') localStorage.setItem(GUEST_KEY, data.guestKey);
+      saveOwn(data.favourite);
       onPosted(data.favourite as Favourite);
     } catch (err) {
       setErrorText(err instanceof Error ? err.message : 'could not save, try again');
@@ -191,7 +240,7 @@ export const GuestPicker = ({
                   role="radio"
                   aria-checked={isOn}
                   aria-label={item.title}
-                  onClick={() => { setItemId(item.id); setStatus('idle'); }}
+                  onClick={() => { touched.current = true; setItemId(item.id); setStatus('idle'); }}
                   className={`w-full aspect-square rounded-2xl border-[3px] flex items-center justify-center transition-all ${
                     isOn
                       ? 'bg-[#8CC63F] border-black -rotate-3 scale-105 shadow-[3px_3px_0_0_#000]'
@@ -223,7 +272,7 @@ export const GuestPicker = ({
                   <textarea
                     id="guest-note"
                     value={note}
-                    onChange={e => setNote(e.target.value.slice(0, MAX_NOTE))}
+                    onChange={e => { touched.current = true; setNote(e.target.value.slice(0, MAX_NOTE)); }}
                     placeholder="add a thought…"
                     rows={2}
                     maxLength={MAX_NOTE}
@@ -244,7 +293,7 @@ export const GuestPicker = ({
               <input
                 id="guest-name"
                 value={name}
-                onChange={e => setName(e.target.value.slice(0, MAX_NAME))}
+                onChange={e => { touched.current = true; setName(e.target.value.slice(0, MAX_NAME)); }}
                 maxLength={MAX_NAME}
                 autoComplete="given-name"
                 placeholder="so we know who you are"
@@ -275,7 +324,7 @@ export const GuestPicker = ({
             disabled={!canPost}
             className="w-full py-4 bg-black text-white rounded-[2rem] text-lg md:text-xl font-bold hover:bg-stone-800 transition-colors disabled:bg-black/30"
           >
-            {status === 'saving' ? 'posting…' : !selected ? 'pick one above' : !name.trim() ? 'add your name' : previous ? 'update my pick' : 'post to the guest wall'}
+            {status === 'saving' ? 'posting…' : !selected ? 'pick one above' : !name.trim() ? 'add your name' : hasPick ? 'update my pick' : 'post to the guest wall'}
           </motion.button>
           <p className="mt-3 text-xs text-stone-500 text-center">
             Your name and note can be seen by anyone who finishes the hunt.
@@ -303,8 +352,8 @@ export const GuestWall = ({
   key?: React.Key;
 }) => {
   const reduce = useReducedMotion();
-  const own = useMemo(() => justPosted ?? loadOwnFavourite(), [justPosted]);
   const [favourites, setFavourites] = useState<Favourite[] | null>(null);
+  const [mine, setMine] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [filter, setFilter] = useState<string | null>(null);
   const [showAllRanks, setShowAllRanks] = useState(false);
@@ -312,23 +361,28 @@ export const GuestWall = ({
 
   const load = React.useCallback(() => {
     setFailed(false);
-    fetch(API)
-      .then(res => (res.ok ? res.json() : Promise.reject()))
-      .then(data => setFavourites(Array.isArray(data.favourites) ? data.favourites : []))
+    fetchWall()
+      .then(data => {
+        setFavourites(data.favourites);
+        setMine(data.mine);
+      })
       .catch(() => setFailed(true));
   }, []);
   useEffect(load, [load]);
 
   const byId = useMemo(() => new Map(items.map(i => [i.id, i])), [items]);
 
-  // The wall is cached for a few seconds, so make sure the guest's own pick shows straight away
+  // Each guest appears once. A pick made just now replaces whatever the server listed for that guest,
+  // in case storage hasn't caught up yet.
+  const ownId = mine ?? justPosted?.guest ?? loadOwnFavourite()?.guest ?? null;
   const entries = useMemo(() => {
-    const list = (favourites ?? []).filter(f => byId.has(f.item));
-    if (own && byId.has(own.item) && !list.some(f => f.at === own.at && f.name === own.name)) {
-      return [own, ...list];
+    let list = (favourites ?? []).filter(f => byId.has(f.item));
+    if (justPosted?.guest && byId.has(justPosted.item)) {
+      list = [justPosted, ...list.filter(f => f.guest !== justPosted.guest)];
     }
     return list;
-  }, [favourites, own, byId]);
+  }, [favourites, justPosted, byId]);
+  const own = ownId ? entries.find(f => f.guest === ownId) ?? null : null;
 
   const ranking = useMemo(() => {
     const counts = new Map<string, number>();
@@ -340,7 +394,7 @@ export const GuestWall = ({
 
   const top = ranking[0]?.count ?? 0;
   const shown = filter ? entries.filter(f => f.item === filter) : entries;
-  const isOwn = (f: Favourite) => !!own && f.at === own.at && f.name === own.name && f.item === own.item;
+  const isOwn = (f: Favourite) => !!ownId && f.guest === ownId;
   const loading = favourites === null && !failed;
 
   return (
@@ -458,7 +512,7 @@ export const GuestWall = ({
                 const mine = isOwn(f);
                 return (
                   <motion.li
-                    key={`${f.at}-${f.name}-${f.item}`}
+                    key={f.guest ?? `${f.at}-${f.name}`}
                     className="break-inside-avoid mb-5"
                     initial={reduce ? false : { opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}

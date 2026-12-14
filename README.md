@@ -42,9 +42,10 @@ Other scripts:
 src/App.tsx            The main app: rooms, doors, hotspots, lock screen and celebration
 src/GuestWall.tsx      Picking a favourite and the guest wall
 src/doodles.tsx        Shared hand-drawn bits (the scribble underline)
-api/favourites.ts      Serverless function that saves and lists guest picks (Vercel Blob)
-api/admin.ts           Serverless function for the admin page (lists and deletes picks)
-src/AdminPage.tsx      The admin page for removing notes
+api/_wall.ts           Shared storage rules for picks (Vercel Blob, one pick per guest)
+api/favourites.ts      Serverless function that saves and lists guest picks
+api/admin.ts           Serverless function for the admin page (lists, edits and deletes picks)
+src/AdminPage.tsx      The admin page for editing and removing picks
 src/index.css          Fonts and a few global styles
 public/hotspots/       Doodle drawings for each item (PNG, transparent background)
 public/hotspotsphotos/ Photos of the real items (JPG)
@@ -91,9 +92,9 @@ If a push doesn't show up on the live site, open the cbflat project in Vercel, g
 
 Picks are saved as small JSON files in the `cbflat-guestbook` Vercel Blob store, which is connected to the project through the `BLOB_READ_WRITE_TOKEN` variable. Live picks go in the `favourites/` folder; picks made on preview deployments go in `preview-favourites/`, so testing never touches the live wall.
 
-- Notes show up straight away. To remove one, type the admin password on the lock screen instead of the passcode. It opens an admin page listing every pick, with a delete button on each. (If the site is already unlocked, long-press the title to lock it first.)
+- Notes show up straight away. To edit or remove one, type the admin password on the lock screen instead of the passcode. It opens an admin page listing every pick, where you can change a guest's item, name or note, or delete the pick. (If the site is already unlocked, long-press the title to lock it first.)
 - The admin password is `ADMIN_PASSWORD` in `src/AdminPage.tsx` and `api/admin.ts`; change both to change it. Like the passcode, it's in the site's code, so it's a friendly gate rather than real security.
-- Each browser has one pick, which the guest can change. Without logins, someone could still post again from another device.
+- Each guest has one pick, which they can change at any time. Guests are recognised by a long-lasting cookie (with the browser's saved data as a backup), so refreshing or coming back weeks later still counts as the same guest. Without logins, someone could still post again from another device or after clearing their cookies.
 - When running locally (`npm run dev` or `npm run preview`), the wall is kept in memory and resets when the server stops.
 
 ## Built with

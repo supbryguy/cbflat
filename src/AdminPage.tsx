@@ -1,10 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Trash2, LogOut, RotateCw } from 'lucide-react';
+import { Trash2, LogOut, RotateCw, Pencil } from 'lucide-react';
 import { ScribbleUnderline } from './doodles';
 import type { Favourite, WallItem } from './GuestWall';
 
-type AdminEntry = Favourite & { id: string };
+type AdminEntry = Favourite & { guest: string };
+type Draft = { item: string; name: string; note: string };
+
+const MAX_NAME = 30;
+const MAX_NOTE = 120;
 
 const CREAM = { background: '#fff6e6', backgroundImage: 'linear-gradient(180deg, #fff6e6 0%, #ffe7ba 100%)' };
 
@@ -30,6 +34,9 @@ export const AdminPage = ({ password, items, onExit }: { password: string; items
   const [error, setError] = useState('');
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [saving, setSaving] = useState(false);
   const [query, setQuery] = useState('');
   const byId = useMemo(() => new Map(items.map(i => [i.id, i])), [items]);
 
@@ -42,12 +49,39 @@ export const AdminPage = ({ password, items, onExit }: { password: string; items
   }, [password]);
   useEffect(load, [load]);
 
+  const startEdit = (entry: AdminEntry) => {
+    setConfirmId(null);
+    setEditingId(entry.guest);
+    setDraft({ item: entry.item, name: entry.name, note: entry.note });
+    setError('');
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setDraft(null);
+  };
+
+  const saveEdit = async (guest: string) => {
+    if (!draft || !draft.name.trim()) return;
+    setSaving(true);
+    setError('');
+    try {
+      const data = await adminRequest(password, { action: 'edit', guest, ...draft });
+      setEntries(list => list?.map(e => (e.guest === guest ? { ...e, ...data.favourite } : e)) ?? null);
+      cancelEdit();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'could not save, try again');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const remove = async (id: string) => {
     setDeletingId(id);
     setError('');
     try {
-      await adminRequest(password, { action: 'delete', id });
-      setEntries(list => list?.filter(e => e.id !== id) ?? null);
+      await adminRequest(password, { action: 'delete', guest: id });
+      setEntries(list => list?.filter(e => e.guest !== id) ?? null);
       setConfirmId(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'could not delete, try again');
@@ -88,7 +122,7 @@ export const AdminPage = ({ password, items, onExit }: { password: string; items
         </div>
 
         <p className="mt-4 text-base md:text-lg text-stone-700 leading-snug">
-          Deleting a note removes the guest&apos;s pick from the wall and the ranking. It can take up to a minute to disappear for guests.
+          Edit a guest&apos;s pick, name or note, or delete it to remove the pick from the wall and the ranking. Guests see changes the next time they open the wall.
         </p>
 
         <div className="mt-6 flex gap-2">
@@ -123,11 +157,12 @@ export const AdminPage = ({ password, items, onExit }: { password: string; items
           <AnimatePresence initial={false}>
             {shown.map(entry => {
               const item = byId.get(entry.item);
-              const confirming = confirmId === entry.id;
-              const deleting = deletingId === entry.id;
+              const confirming = confirmId === entry.guest;
+              const deleting = deletingId === entry.guest;
+              const editing = editingId === entry.guest && draft;
               return (
                 <motion.li
-                  key={entry.id}
+                  key={entry.guest}
                   layout
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -135,8 +170,79 @@ export const AdminPage = ({ password, items, onExit }: { password: string; items
                   className="rounded-3xl border-2 border-black bg-white p-4 flex gap-3 md:gap-4"
                 >
                   <span className="shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-2xl border-2 border-black/10 flex items-center justify-center">
-                    {item && <img src={item.icon} alt="" className="w-[78%] h-[78%] object-contain" />}
+                    {(editing ? byId.get(draft.item) : item) && (
+                      <img src={(editing ? byId.get(draft.item) : item)!.icon} alt="" className="w-[78%] h-[78%] object-contain" />
+                    )}
                   </span>
+                  {editing ? (
+                    <form
+                      className="flex-1 min-w-0"
+                      onSubmit={e => { e.preventDefault(); saveEdit(entry.guest); }}
+                      aria-label={`Edit ${entry.name}'s pick`}
+                    >
+                      <p className="text-sm font-bold">item</p>
+                      <div className="mt-1 grid grid-cols-7 gap-1.5" role="radiogroup" aria-label="Item">
+                        {items.map(option => {
+                          const on = option.id === draft.item;
+                          return (
+                            <button
+                              key={option.id}
+                              type="button"
+                              role="radio"
+                              aria-checked={on}
+                              aria-label={option.title}
+                              onClick={() => setDraft(d => d && { ...d, item: option.id })}
+                              className={`aspect-square rounded-xl border-2 flex items-center justify-center transition-colors ${
+                                on ? 'bg-[#8CC63F] border-black' : 'bg-white border-black/10 hover:border-black/40'
+                              }`}
+                            >
+                              <img src={option.icon} alt="" className="w-[76%] h-[76%] object-contain" />
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <p className="mt-1 text-sm text-stone-500">{byId.get(draft.item)?.title}</p>
+
+                      <label htmlFor={`edit-name-${entry.guest}`} className="block mt-3 text-sm font-bold">name</label>
+                      <input
+                        id={`edit-name-${entry.guest}`}
+                        value={draft.name}
+                        maxLength={MAX_NAME}
+                        onChange={e => setDraft(d => d && { ...d, name: e.target.value.slice(0, MAX_NAME) })}
+                        className="mt-1 w-full bg-white border-2 border-black rounded-xl px-3 py-2 text-lg focus:outline-none focus:ring-4 focus:ring-black/10"
+                      />
+
+                      <label htmlFor={`edit-note-${entry.guest}`} className="block mt-3 text-sm font-bold">
+                        note <span className="font-normal text-stone-400">{draft.note.length}/{MAX_NOTE}</span>
+                      </label>
+                      <textarea
+                        id={`edit-note-${entry.guest}`}
+                        value={draft.note}
+                        maxLength={MAX_NOTE}
+                        rows={2}
+                        onChange={e => setDraft(d => d && { ...d, note: e.target.value.slice(0, MAX_NOTE) })}
+                        className="mt-1 w-full resize-none bg-white border-2 border-black rounded-xl px-3 py-2 text-lg leading-snug focus:outline-none focus:ring-4 focus:ring-black/10"
+                      />
+
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <button
+                          type="submit"
+                          disabled={saving || !draft.name.trim()}
+                          className="rounded-full bg-black text-white px-5 py-2 font-bold hover:bg-stone-800 disabled:opacity-50"
+                        >
+                          {saving ? 'saving…' : 'save'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={cancelEdit}
+                          disabled={saving}
+                          className="rounded-full border-2 border-black px-4 py-2 font-bold hover:bg-stone-100"
+                        >
+                          cancel
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
                   <div className="flex-1 min-w-0">
                     <p className="font-bold text-lg leading-tight break-words">{entry.name}</p>
                     <p className="text-sm text-stone-500">
@@ -151,7 +257,7 @@ export const AdminPage = ({ password, items, onExit }: { password: string; items
                       {confirming ? (
                         <>
                           <button
-                            onClick={() => remove(entry.id)}
+                            onClick={() => remove(entry.guest)}
                             disabled={deleting}
                             className="rounded-full bg-red-600 text-white px-4 py-2 font-bold hover:bg-red-700 disabled:opacity-60"
                           >
@@ -166,15 +272,24 @@ export const AdminPage = ({ password, items, onExit }: { password: string; items
                           </button>
                         </>
                       ) : (
-                        <button
-                          onClick={() => setConfirmId(entry.id)}
-                          className="flex items-center gap-1.5 rounded-full border-2 border-black px-4 py-2 font-bold hover:bg-red-50 hover:border-red-600 hover:text-red-700 transition-colors"
-                        >
-                          <Trash2 size={16} aria-hidden="true" /> delete
-                        </button>
+                        <>
+                          <button
+                            onClick={() => startEdit(entry)}
+                            className="flex items-center gap-1.5 rounded-full border-2 border-black px-4 py-2 font-bold hover:bg-stone-100 transition-colors"
+                          >
+                            <Pencil size={16} aria-hidden="true" /> edit
+                          </button>
+                          <button
+                            onClick={() => { cancelEdit(); setConfirmId(entry.guest); }}
+                            className="flex items-center gap-1.5 rounded-full border-2 border-black px-4 py-2 font-bold hover:bg-red-50 hover:border-red-600 hover:text-red-700 transition-colors"
+                          >
+                            <Trash2 size={16} aria-hidden="true" /> delete
+                          </button>
+                        </>
                       )}
                     </div>
                   </div>
+                  )}
                 </motion.li>
               );
             })}

@@ -1,20 +1,11 @@
-// Admin for the guest wall: list every pick with its file id, and delete one.
+// Admin for the guest wall: list every pick, edit one, or delete one.
 // The password matches the one the lock screen checks (src/AdminPage.tsx). ADMIN_PASSWORD on Vercel, if set, also works.
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { del, list } from '@vercel/blob';
-
-// Same folders as api/favourites.ts
-const PREFIX = process.env.VERCEL_ENV === 'production' ? 'favourites/' : 'preview-favourites/';
-
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
-  });
-
-const digest = (text: string) => createHash('sha256').update(text).digest();
+import { clean, json, loadFavourites, MAX_NAME, MAX_NOTE, removeGuest, savePick, validItem } from './_wall.js';
 
 const ADMIN_PASSWORD = '150723';
+
+const digest = (text: string) => createHash('sha256').update(text).digest();
 
 const passwordMatches = (given: unknown) => {
   if (typeof given !== 'string' || !given) return false;
@@ -39,36 +30,28 @@ export async function POST(request: Request) {
   try {
     if (body.action === 'check') return json({ ok: true });
 
-    if (body.action === 'list') {
-      const blobs = [];
-      let cursor: string | undefined;
-      do {
-        const page = await list({ prefix: PREFIX, cursor, limit: 1000 });
-        blobs.push(...page.blobs);
-        cursor = page.hasMore ? page.cursor : undefined;
-      } while (cursor);
+    const favourites = await loadFavourites();
+    if (body.action === 'list') return json({ favourites });
 
-      const entries = await Promise.all(
-        blobs.map(async blob => {
-          try {
-            const res = await fetch(blob.url);
-            const data = res.ok ? await res.json() : null;
-            return data ? { id: blob.pathname, ...data } : null;
-          } catch {
-            return null;
-          }
-        })
-      );
-      const favourites = entries.filter(Boolean).sort((a, b) => b.at - a.at);
-      return json({ favourites });
-    }
+    // Edit and delete name a guest by their id, as returned by `list`
+    const current = favourites.find(f => f.guest === body.guest);
+    if (!current) return json({ error: 'that pick is no longer on the wall' }, 404);
 
     if (body.action === 'delete') {
-      const id = typeof body.id === 'string' ? body.id : '';
-      if (!id.startsWith(PREFIX) || id.includes('..')) return json({ error: 'bad id' }, 400);
-      const match = (await list({ prefix: id, limit: 1 })).blobs.find(b => b.pathname === id);
-      if (match) await del(match.url);
+      await removeGuest(current.guest);
       return json({ ok: true });
+    }
+
+    if (body.action === 'edit') {
+      const item = clean(body.item, 40);
+      const name = clean(body.name, MAX_NAME);
+      const note = clean(body.note, MAX_NOTE);
+      if (!validItem(item)) return json({ error: 'pick an item' }, 400);
+      if (!name) return json({ error: 'the name can\'t be empty' }, 400);
+      // Keep the original time so the note stays in its place on the wall
+      const updated = { item, name, note, at: current.at };
+      const file = await savePick(current.guest, updated);
+      return json({ favourite: { ...updated, guest: current.guest, file } });
     }
 
     return json({ error: 'unknown action' }, 400);

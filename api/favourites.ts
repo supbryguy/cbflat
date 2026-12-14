@@ -1,66 +1,29 @@
-// Guest wall: every guest who finds all the items can pick a favourite and leave a short note.
-// Each pick is one small JSON file in the project's Vercel Blob store (BLOB_READ_WRITE_TOKEN).
-import { del, list, put } from '@vercel/blob';
+// Guest wall: every guest who finds all the items can pick one favourite and leave a short note.
+// Storage and the one-pick-per-guest rules live in api/_wall.ts.
+import { clean, guestIdFromKey, json, loadFavourites, MAX_NAME, MAX_NOTE, savePick, validItem } from './_wall.js';
 
-// Preview deployments keep their own picks, so testing a branch never touches the live wall
-const PREFIX = process.env.VERCEL_ENV === 'production' ? 'favourites/' : 'preview-favourites/';
-const MAX_NAME = 30;
-const MAX_NOTE = 120;
-const MAX_ENTRIES = 1000;
+const COOKIE = 'cbflat_guest';
+const KEY_PATTERN = /^[a-f0-9]{32,64}$/;
 
-export interface Favourite {
-  item: string;
-  name: string;
-  note: string;
-  at: number;
-}
-
-const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { 'content-type': 'application/json', ...headers },
-  });
-
-// Collapse whitespace, drop control characters and trim to a length limit
-const clean = (value: unknown, max: number) =>
-  typeof value === 'string'
-    ? value.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max)
-    : '';
-
-const sha256 = async (text: string) => {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+const cookieKey = (request: Request) => {
+  const match = (request.headers.get('cookie') ?? '').match(/(?:^|;\s*)cbflat_guest=([a-f0-9]{32,64})/);
+  return match?.[1] ?? null;
 };
 
-export async function GET() {
+// Long-lived, server-set cookie: survives refreshes, later visits, and Safari clearing localStorage
+const keyCookie = (key: string) =>
+  `${COOKIE}=${key}; Path=/; Max-Age=${60 * 60 * 24 * 400}; HttpOnly; Secure; SameSite=Lax`;
+
+const newKey = () => crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '');
+
+export async function GET(request: Request) {
   try {
-    const blobs = [];
-    let cursor: string | undefined;
-    do {
-      const page = await list({ prefix: PREFIX, cursor, limit: 1000 });
-      blobs.push(...page.blobs);
-      cursor = page.hasMore ? page.cursor : undefined;
-    } while (cursor && blobs.length < MAX_ENTRIES);
-
-    const entries = await Promise.all(
-      blobs.slice(0, MAX_ENTRIES).map(async blob => {
-        try {
-          // The pathname changes when a guest changes their pick, so the URL can be cached
-          const res = await fetch(blob.url);
-          return res.ok ? ((await res.json()) as Favourite) : null;
-        } catch {
-          return null;
-        }
-      })
-    );
-
-    const favourites = entries
-      .filter((e): e is Favourite => !!e && typeof e.item === 'string')
-      .map(({ item, name, note, at }) => ({ item, name, note, at }))
-      .sort((a, b) => b.at - a.at);
-
-    return json({ favourites }, 200, {
-      'cache-control': 'public, s-maxage=10, stale-while-revalidate=60',
+    const favourites = await loadFavourites();
+    const key = cookieKey(request);
+    const mine = key ? await guestIdFromKey(key) : null;
+    return json({
+      favourites: favourites.map(({ item, name, note, at, guest }) => ({ item, name, note, at, guest })),
+      mine,
     });
   } catch (err) {
     console.error('favourites GET failed', err);
@@ -82,31 +45,18 @@ export async function POST(request: Request) {
   const item = clean(body.item, 40);
   const name = clean(body.name, MAX_NAME);
   const note = clean(body.note, MAX_NOTE);
-  const guestKey = clean(body.guestKey, 64);
-
-  if (!/^[a-z0-9 -]{1,40}$/.test(item)) return json({ error: 'pick an item' }, 400);
+  if (!validItem(item)) return json({ error: 'pick an item' }, 400);
   if (!name) return json({ error: 'add your name' }, 400);
-  if (!/^[a-f0-9-]{32,64}$/.test(guestKey)) return json({ error: 'bad request' }, 400);
 
-  const entry: Favourite = { item, name, note, at: Date.now() };
+  // Which guest is this? The cookie wins; the browser's saved key covers guests from before the cookie
+  const bodyKey = clean(body.guestKey, 64);
+  const key = cookieKey(request) ?? (KEY_PATTERN.test(bodyKey) ? bodyKey : newKey());
 
   try {
-    // One file per guest: the key is a random id kept in the guest's browser and hashed here,
-    // so the same guest can change their pick but nobody can overwrite someone else's.
-    const owner = (await sha256(guestKey)).slice(0, 32);
-    const existing = await list({ prefix: `${PREFIX}${owner}`, limit: 10 });
-
-    const { pathname } = await put(`${PREFIX}${owner}.json`, JSON.stringify(entry), {
-      access: 'public',
-      addRandomSuffix: true,
-      contentType: 'application/json',
-    });
-
-    // Remove the guest's older pick, if any
-    const stale = existing.blobs.filter(b => b.pathname !== pathname).map(b => b.url);
-    if (stale.length) await del(stale);
-
-    return json({ favourite: entry }, 201);
+    const guest = await guestIdFromKey(key);
+    const favourite = { item, name, note, at: Date.now() };
+    await savePick(guest, favourite);
+    return json({ favourite: { ...favourite, guest }, guestKey: key }, 201, { 'set-cookie': keyCookie(key) });
   } catch (err) {
     console.error('favourites POST failed', err);
     return json({ error: 'could not save, try again' }, 500);
