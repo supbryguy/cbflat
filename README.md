@@ -1,20 +1,84 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# the cb flat
 
-# Run and deploy your AI Studio app
+A hand-drawn, interactive floor plan of Charity and Bryan's home, set up as a little scavenger hunt for friends who visit.
 
-This contains everything you need to run your app locally.
+Guests unlock the site with a passcode they get at the flat, watch a short welcome animation, then tap into each room to find the hidden doodles. Every find reveals a photo of the real thing and the story behind it.
 
-View your app in AI Studio: https://ai.studio/apps/a61c3be6-44e4-4d32-a46b-841663e9c291
+Live at [cbflat.vercel.app](https://cbflat.vercel.app).
 
-## Run Locally
+## What's inside
 
-**Prerequisites:**  Node.js
+- **Floor plan:** traced from the architect's drawing, with door swings and open-plan gaps. Tap a room to zoom in.
+- **Hidden items:** each room has grey silhouettes to discover. Finding one sets off confetti and shows the doodle in colour, a photo, and where it came from.
+- **Progress:** a "found" counter on the main page and in each room. Finding everything triggers a celebration.
+- **Lock screen:** a doodled front door that swings open on the right passcode.
 
+## Running it locally
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+You need [Node.js](https://nodejs.org) 18 or newer.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Then open http://localhost:3000.
+
+Other scripts:
+
+| Command | What it does |
+| --- | --- |
+| `npm run build` | Builds the site into `dist/` |
+| `npm run preview` | Serves the built site locally |
+| `npm run lint` | Type-checks the project |
+
+## Project layout
+
+```
+src/App.tsx            The whole app: rooms, doors, hotspots and every screen
+src/index.css          Fonts and a few global styles
+public/hotspots/       Doodle drawings for each item (PNG, transparent background)
+public/hotspotsphotos/ Photos of the real items (JPG)
+```
+
+## Adding a new item
+
+1. Add the doodle to `public/hotspots/` and the photo to `public/hotspotsphotos/`.
+2. In `src/App.tsx`, find the room in the `ROOMS` list and add an entry to its `hotspots`:
+
+```ts
+{
+  id: 'plant',                       // unique id
+  x: 120, y: 80,                     // position on the floor plan
+  title: 'pothos',
+  description: 'somehow still alive',
+  acquired: 'Singapore, 2024',
+  image: '/hotspotsphotos/plant.jpg',
+  customIcon: '/hotspots/plant.png',
+  iconWidth: 40, iconHeight: 40,     // doodle size on the plan
+  zoomLevel: 250                     // how far to zoom in when it's opened
+}
+```
+
+Floor plan coordinates run from about 0 to 730 across and 0 to 545 down, with the top-left corner of the main bedroom at 0, 0.
+
+## Hidden shortcuts
+
+- **Long-press the title for 5 seconds** to lock the site again and reset progress.
+- **Cmd/Ctrl + U** does the same.
+- **Cmd/Ctrl + G** plays the "found everything" celebration.
+
+## A note on the passcode
+
+The passcode is checked in the browser, so it's a friendly gate rather than real security. Anyone who digs into the site's code can find it.
+
+## Deploying
+
+The site is hosted on Vercel and connected to this repo. Every push to `main` deploys to cbflat.vercel.app automatically.
+
+## Built with
+
+React, Vite, Tailwind CSS, Motion and canvas-confetti, with the [Pangolin](https://fonts.google.com/specimen/Pangolin) font.
