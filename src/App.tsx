@@ -430,8 +430,8 @@ const FrontDoor = ({ open }: { open: boolean }) => (
   <svg viewBox="0 0 160 200" className="w-32 md:w-40 h-auto mx-auto overflow-visible" aria-hidden="true">
     <defs><RoughFilter id="door-rough" scale={3} /></defs>
     <g filter="url(#door-rough)">
-      {/* warm light behind the door */}
-      <rect x="40" y="25" width="80" height="165" fill="#FFD98A" />
+      {/* the doorway behind the door */}
+      <rect x="40" y="25" width="80" height="165" fill="#FFFFFF" />
       <motion.g
         style={{ originX: 0, originY: 0.5 }}
         initial={false}
@@ -813,16 +813,6 @@ export default function App() {
               backgroundImage: 'linear-gradient(180deg, #fff6e6 0%, #ffe7ba 100%)'
             }}
           >
-            {/* faint floor plan sketch in the background */}
-            <svg
-              viewBox="-40 -40 810 620"
-              className="absolute pointer-events-none opacity-[0.07] w-[170%] md:w-[85%] -right-[45%] md:-right-[12%] -bottom-[8%] md:-bottom-[18%] rotate-[-8deg]"
-              aria-hidden="true"
-            >
-              <g fill="none" stroke="#000000" strokeWidth={6} strokeLinejoin="round">
-                {ROOMS.map(r => <path key={r.id} d={r.path} />)}
-              </g>
-            </svg>
 
             <div className="relative max-w-sm w-full text-center">
               <motion.div
