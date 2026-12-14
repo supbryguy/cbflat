@@ -1,27 +1,6 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { 
-  Info, 
-  X, 
-  Home, 
-  Coffee, 
-  Bed, 
-  Utensils, 
-  Tv, 
-  Bath,
-  Maximize2,
-  MapPin,
-  Instagram,
-  Lock,
-  Unlock,
-  ChevronRight,
-  ArrowLeft
-} from 'lucide-react';
+import { X, Home, MapPin, ChevronRight, ArrowLeft } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 interface Hotspot {
@@ -649,8 +628,8 @@ export default function App() {
   };
 
   // Long press logic for title reset
-  const longPressTimer = useRef<NodeJS.Timeout | null>(null);
-  const progressInterval = useRef<NodeJS.Timeout | null>(null);
+  const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const progressInterval = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [longPressProgress, setLongPressProgress] = useState(0);
   const LONG_PRESS_DURATION = 5000;
 
@@ -764,6 +743,8 @@ export default function App() {
     <div 
       className="h-screen font-sans text-stone-900 selection:bg-pink-200 flex flex-col overflow-hidden relative"
       style={{ 
+        // dvh = the visible screen on phones (excludes the browser's address bar); h-screen is the fallback
+        height: '100dvh',
         background: '#fff6e6',
         backgroundImage: 'linear-gradient(180deg, #fff6e6 0%, #ffe7ba 100%)'
       }}
@@ -882,17 +863,17 @@ export default function App() {
             key="main-content"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="relative flex flex-col flex-1"
+            className="relative flex flex-col flex-1 min-h-0"
           >
 
-      <main className="flex-1 flex flex-col lg:grid lg:grid-cols-12 gap-4 md:gap-8 lg:gap-12 w-full px-4 md:px-12 lg:px-16 xl:px-24 relative z-10 py-6 md:py-12 lg:py-16 overflow-hidden lg:overflow-visible">
+      <main className="flex-1 flex flex-col lg:grid lg:grid-cols-12 gap-2 md:gap-8 lg:gap-12 w-full px-4 md:px-12 lg:px-16 xl:px-24 relative z-10 pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:py-12 lg:py-16 overflow-hidden lg:overflow-visible">
         {/* Title Section */}
         <div className="lg:col-span-5 flex flex-col justify-between lg:h-full order-1 flex-shrink-0">
           <div className="relative group">
             <motion.h1 
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="text-[clamp(3.5rem,20vw,7rem)] md:text-[7.5rem] lg:text-[min(12vw,20vh,13rem)] font-display font-bold text-center lg:text-left mb-2 lg:mb-0 cursor-help select-none"
+              className="text-[clamp(2.75rem,min(16vw,10vh),5.5rem)] md:text-[7.5rem] lg:text-[min(12vw,20vh,13rem)] font-display font-bold text-center lg:text-left cursor-help select-none"
               aria-label="the cb flat"
               onMouseDown={startLongPress}
               onMouseUp={cancelLongPress}
@@ -950,13 +931,9 @@ export default function App() {
         </div>
 
         {/* Floorplan Section */}
-        <div className="lg:col-span-7 order-2 flex items-center justify-center flex-1 min-h-0 lg:h-full">
-          <div 
-            className="relative w-full h-full flex items-center justify-center overflow-visible"
-            style={{ 
-              aspectRatio: `${floorplanBounds.width} / ${floorplanBounds.height}` 
-            }}
-          >
+        {/* The plan fills whatever space is left; the SVG scales to fit inside it */}
+        <div className="lg:col-span-7 order-2 relative flex-1 min-h-[160px] lg:h-full">
+          <div className="absolute inset-0 flex items-center justify-center">
             <svg 
               viewBox={`${floorplanBounds.x} ${floorplanBounds.y} ${floorplanBounds.width} ${floorplanBounds.height}`}
               className="w-full h-full max-h-full overflow-visible"
@@ -1134,23 +1111,23 @@ export default function App() {
         </div>
 
         {/* Mobile Description & Socials (Below Floorplan) */}
-        <div className="lg:hidden flex flex-col items-center text-center space-y-4 py-4 order-3 flex-shrink-0">
+        <div className="lg:hidden flex flex-col items-center text-center gap-3 order-3 flex-shrink-0">
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="max-w-md flex flex-col items-center gap-4"
+            className="max-w-md flex flex-col items-center gap-3"
           >
             <ProgressPill found={discoveredHotspots.size} total={totalHotspots} />
-            <p className="text-base md:text-lg font-medium leading-snug text-stone-800">
-              WELCOME TO <span className="font-bold text-black uppercase">CHARITY and BRYAN'S</span> HOUSE.<br/>Tap into the floorplan to begin your expedition. Study the local furniture, uncover hidden artifacts, and see if you can log all our favorite things. 
+            <p className="text-sm min-[400px]:text-base md:text-lg font-medium leading-snug text-stone-800">
+              WELCOME TO <span className="font-bold text-black uppercase">CHARITY and BRYAN'S</span> HOUSE.<br/>Tap into the floorplan to begin your expedition. Study and find all the hidden artifacts, and see if you can log all our favorite things
             </p>
           </motion.div>
           <motion.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4 }}
-            className="text-lg font-bold flex gap-4"
+            className="text-base md:text-lg font-bold flex gap-5"
           >
             <a href="https://www.instagram.com/sourpoo" target="_blank" rel="noopener noreferrer" className="hover:underline">@sourpoo</a>
             <a href="https://www.instagram.com/bryanyuth" target="_blank" rel="noopener noreferrer" className="hover:underline">@bryanyuth</a>
