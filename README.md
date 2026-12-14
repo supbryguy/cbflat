@@ -79,6 +79,8 @@ The passcode is checked in the browser, so it's a friendly gate rather than real
 
 The site is hosted on Vercel and connected to this repo. Every push to `main` deploys to cbflat.vercel.app automatically.
 
+If a push doesn't show up on the live site, open the cbflat project in Vercel, go to Deployments, and redeploy the latest commit. If pushes never trigger a deploy, reconnect the repo under Settings → Git.
+
 ## Built with
 
 React, Vite, Tailwind CSS, Motion and canvas-confetti, with the [Pangolin](https://fonts.google.com/specimen/Pangolin) font.
